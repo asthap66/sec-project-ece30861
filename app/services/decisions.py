@@ -149,7 +149,11 @@ class DecisionService:
 
     def deadline_status(self, incident_id: str, as_of: datetime | None = None) -> DeadlineStatus:
         incident = self.get_incident(incident_id)
-        deadline = incident.current_decision.deadline if incident.current_decision else None
+        deadline = (
+            incident.current_decision.deadline
+            if incident.status != IncidentStatus.FILED and incident.current_decision
+            else None
+        )
         return self.calendar.describe_deadline(
             deadline, as_of if as_of is not None else self.clock()
         )

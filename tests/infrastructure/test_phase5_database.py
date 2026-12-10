@@ -194,6 +194,25 @@ def test_filing_is_stored_and_makes_the_incident_filed(
     assert counts() == (1, 1)
 
 
+@pytest.mark.parametrize(("body", "timeliness"), [(ON_TIME, "ON_TIME"), (LATE_MONDAY, "LATE")])
+def test_filed_deadline_status_preserves_filing_and_history(
+    database: str, client: TestClient, body: dict[str, str], timeliness: str
+) -> None:
+    incident, original = material(client)
+    assert file(client, incident, body).json()["timeliness"] == timeliness
+    before, history = detail(client, incident), timeline(client, incident)
+    assert before["status"] == "FILED"
+    assert before["currentDecision"]["decisionId"] == original
+    assert before["currentDecision"]["deadline"] == "2025-10-03"
+    assert before["filing"]["timeliness"] == timeliness
+    for params in ({}, {"as_of": "2025-10-01T16:00:00Z"}, {"as_of": "2025-10-06T16:00:00Z"}):
+        response = client.get(f"/incidents/{incident}/deadline-status", params=params, headers=KEY)
+        assert response.status_code == 200
+        assert response.json() == {"status": "NOT_APPLICABLE", "deadline": None, "businessDays": 0}
+    assert detail(client, incident) == before and timeline(client, incident) == history
+    assert counts() == (1, 1)
+
+
 def test_no_filing_without_a_pending_material_decision(database: str, client: TestClient) -> None:
     open_incident = incident_with_evidence(client)
     assert file(client, open_incident).status_code == 409
