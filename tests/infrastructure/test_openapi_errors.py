@@ -20,7 +20,9 @@ def client(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://localhost/test")
     get_settings.cache_clear()
     app = create_app()
-    app.dependency_overrides[get_db] = lambda: Mock(spec=Session)
+    session = Mock(spec=Session)
+    session.get.return_value = None
+    app.dependency_overrides[get_db] = lambda: session
     with TestClient(app) as value:
         yield value
     get_settings.cache_clear()
@@ -62,6 +64,22 @@ def test_openapi_error_codes_and_setup_schema(client: TestClient) -> None:
     assert body["content"]["application/json"]["schema"] == SetupRequest.model_json_schema()
     assert SetupRequest.model_validate({"session_id": "run-123", "setup": {}}).setup == {}
     assert SetupRequest.model_validate({"session_id": "run-123"}).setup == {}
+
+
+@pytest.mark.parametrize("include_setup", [True, False], ids=["explicit-empty", "omitted"])
+def test_setup_field_presence_and_missing_body(client: TestClient, include_setup: bool) -> None:
+    headers = {"X-API-Key": "local-test-key"}
+    body: dict[str, Any] = {"session_id": "run-123"}
+    if include_setup:
+        body["setup"] = {}
+    response = client.post("/test/setup", json=body, headers=headers)
+    assert response.status_code == 201
+    assert response.json() == {"session_id": "run-123"}
+
+    missing = client.post("/test/setup", headers=headers)
+    assert missing.status_code == 400
+    assert missing.json()["source"] == "system"
+    assert missing.json()["message"]
 
 
 def test_openapi_references_resolve(client: TestClient) -> None:

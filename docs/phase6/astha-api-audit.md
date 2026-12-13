@@ -1,5 +1,9 @@
 # Phase 6 API contract audit
 
+## Testing-interface follow-up
+
+The `/test/setup` request-body behavior is documented in `docs/contract-issues.md` issue 5. `test_setup_field_presence_and_missing_body` exercises both explicit `{}` and an omitted `setup` field with a valid session ID, and distinguishes a missing body (400), using an injected session. The existing OpenAPI test verifies that the request body is required and its schema matches `SetupRequest`, where `setup` is optional. This records the implemented behavior; whether the course permits omission remains open for Mohit and pod agreement.
+
 ## Combined branch and independent PR #19 review
 
 Task 3/4 commit `9133a83e032c01c2c8a964edd68eefda7210a076` was merged with fetched `origin/integration` `c8dba12131fc53094f38bc75c55d412d24c9957b` in merge `c474802a1141f6141af09d376a38622f56af84e8` without conflicts. The two PH5 strict xfails remain unchanged and their expected outcomes remain provisional pending pod decisions. Neither service behavior was changed.
