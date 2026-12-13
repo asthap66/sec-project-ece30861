@@ -15,6 +15,7 @@ import time
 from datetime import UTC, datetime
 from typing import Any
 
+import httpx
 import pytest
 
 _FILE = os.environ.get("TESTER_RESULTS_FILE", "")
@@ -62,6 +63,10 @@ def pytest_runtest_logreport(report: pytest.TestReport) -> None:
     message = "" if outcome == "passed" else _message(report)
     if outcome == "skipped" and isinstance(report.longrepr, tuple):
         message = str(report.longrepr[2])  # the skip reason
+    # A strict xfail that still fails is reported as "skipped" with wasxfail set.
+    # Tag it so the evidence can tell a documented known-defect xfail apart from
+    # an ordinary "not executed" skip. The course report still counts it as skip.
+    was_xfail = bool(getattr(report, "wasxfail", False))
     _write(
         {
             "event": "result",
@@ -70,6 +75,7 @@ def pytest_runtest_logreport(report: pytest.TestReport) -> None:
             "message": message,
             "exception": _exception_name(report),
             "duration_seconds": report.duration,
+            "xfail": was_xfail,
         }
     )
 
@@ -77,18 +83,40 @@ def pytest_runtest_logreport(report: pytest.TestReport) -> None:
 _started = 0.0
 
 
+def _target_revision(base_url: str) -> str:
+    """The tested API's revision, read live from its X-App-Commit header.
+
+    The deployed service stamps every response with X-App-Commit (app.main).
+    Reading it from /health (public, no key) at the start of a run records the
+    exact revision that was tested, instead of leaving it for someone to note
+    by hand. Any failure to reach the target is reported, not hidden, so a run
+    whose revision could not be confirmed is visible in the evidence.
+    """
+    if not base_url or base_url == "unavailable":
+        return "unavailable: BASE_URL not set"
+    try:
+        response = httpx.get(f"{base_url.rstrip('/')}/health", timeout=10.0)
+    except httpx.HTTPError as exc:
+        return f"unavailable: /health unreachable ({type(exc).__name__})"
+    revision = response.headers.get("X-App-Commit")
+    if not revision:
+        return "unavailable: target sent no X-App-Commit header"
+    return str(revision)
+
+
 @pytest.hookimpl
 def pytest_sessionstart(session: pytest.Session) -> None:
     global _started
     _started = time.monotonic()
+    base_url = os.environ.get("BASE_URL", "unavailable")
     _write(
         {
             "event": "run_started",
             "timestamp": datetime.now(UTC).isoformat(),
             "timezone": "UTC",
-            "target_url": os.environ.get("BASE_URL", "unavailable"),
+            "target_url": base_url,
             "tester_version": os.environ.get("GIT_COMMIT", "unavailable"),
-            "target_version": "unavailable; record X-App-Commit separately",
+            "target_version": _target_revision(base_url),
         }
     )
 
