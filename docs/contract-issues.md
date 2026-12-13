@@ -87,3 +87,19 @@ trial of Mohit's acceptance branch and identifies two additional open service
 questions: deadline-status after filing and whether pre-determination/future
 filing timestamps should be rejected. These need pod decisions, not assertions
 invented from the current implementation.
+
+## Phase 6 review (2026-12-12)
+
+The two service questions above are now reproduced black-box against the
+integrated adapter and tracked as PH5-1 and PH5-2 with regression tests
+(`tests/acceptance/test_phase5_known_issues.py`, strict xfail). Neither changes
+production behavior; both wait on a pod decision.
+
+| ID | Issue | Owner | Status | Decision needed | Rerun on fix |
+| --- | --- | --- | --- | --- | --- |
+| PH5-1 | `GET /incidents/{id}/deadline-status` returns `OVERDUE` for an incident filed ON_TIME after its deadline, because `DecisionService.deadline_status` ignores the filing. Reproduced: filed ON_TIME, `as_of` 2025-12-01 → `OVERDUE`, businessDays 38, while detail is `FILED`. | Astha / pod | Open; captured as xfail PH5-1 | What a FILED incident reports: NOT_APPLICABLE or a filed-specific state. The test only asserts OVERDUE is wrong until this is set. | Deployed Phase 5 acceptance; any cross-team run touching filing. |
+| PH5-2 | A filing dated before the decision's `determinedAt` is accepted as ON_TIME (filed 2025-09-10, decided 2025-09-29 → 201 ON_TIME). No filing-time sanity check. A future `filedAt` past 2025–2027 is already 400 `DATE_OUT_OF_RANGE` from the calendar, not a filing check. | Astha / pod | Open; captured as xfail PH5-2 | Whether a pre-determination `filedAt` is a 400 naming `filedAt`, with no filing recorded. | Deployed Phase 5 acceptance; any cross-team run touching filing. |
+
+No Phase 5 deployment, deployed run, reciprocal run, coverage value, final
+revision, or reset window was provided for Phase 6. Those remain owned by
+Srihari and the pod.

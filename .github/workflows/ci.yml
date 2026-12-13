@@ -89,6 +89,13 @@ jobs:
           export GIT_COMMIT="$GITHUB_SHA"
           uv run python -m pytest -m phase4 -p tester.pytest_plugin --junitxml=phase4-results.xml
 
+      # Readable counts, duration and tested revision from the raw artifacts.
+      - name: Phase 4 run summary
+        if: always()
+        run: |
+          uv run python -m scripts.summarize_results phase4-results.xml \
+            --events phase4-events.jsonl --json-out phase4-summary.json || true
+
       - name: Upload Phase 4 evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -97,6 +104,7 @@ jobs:
           path: |
             phase4-results.xml
             phase4-events.jsonl
+            phase4-summary.json
 
       # Phase 5 fixtures, OpenAPI checks, and database checks. HTTP conformance
       # is verified separately against the locally served app below.
@@ -106,6 +114,12 @@ jobs:
           export GIT_COMMIT="$GITHUB_SHA"
           uv run python -m pytest -m "phase5 and not acceptance" -p tester.pytest_plugin --junitxml=phase5-results.xml
 
+      - name: Phase 5 fixture run summary
+        if: always()
+        run: |
+          uv run python -m scripts.summarize_results phase5-results.xml \
+            --events phase5-events.jsonl --json-out phase5-summary.json || true
+
       - name: Upload Phase 5 fixture evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -114,6 +128,7 @@ jobs:
           path: |
             phase5-results.xml
             phase5-events.jsonl
+            phase5-summary.json
 
       # The integrated Phase 5 HTTP selection is blocking. A 503 is a failure.
       - name: Phase 5 acceptance
@@ -126,6 +141,13 @@ jobs:
           export GIT_COMMIT="$GITHUB_SHA"
           uv run python -m pytest -m "phase5 and acceptance" -p tester.pytest_plugin --junitxml=phase5-acceptance-results.xml
 
+      - name: Phase 5 acceptance run summary
+        if: always()
+        run: |
+          uv run python -m scripts.summarize_results phase5-acceptance-results.xml \
+            --events phase5-acceptance-events.jsonl \
+            --json-out phase5-acceptance-summary.json || true
+
       - name: Upload Phase 5 acceptance evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -134,6 +156,7 @@ jobs:
           path: |
             phase5-acceptance-results.xml
             phase5-acceptance-events.jsonl
+            phase5-acceptance-summary.json
 
       # AC-16 smoke run against the in-job app: restart persistence, reset, and
       # response time. Real results come from runs against the deployment.
