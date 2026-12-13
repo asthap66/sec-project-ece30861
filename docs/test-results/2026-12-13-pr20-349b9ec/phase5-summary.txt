@@ -1,0 +1,13 @@
+Test run summary
+================
+tested revision : unavailable (no JSONL)
+target URL      : unavailable (no JSONL)
+tester revision : unavailable (no JSONL)
+started (UTC)   : unavailable (no JSONL)
+
+total  : 37
+passed : 37
+failed : 0
+errors : 0
+skipped: 0
+junit time (s): 1.102
