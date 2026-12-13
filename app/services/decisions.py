@@ -12,6 +12,7 @@ from typing import Protocol
 
 from app.errors import ApiError
 from app.schemas import (
+    DeadlineState,
     DeadlineStatus,
     DecisionCreate,
     DecisionCreated,
@@ -149,6 +150,10 @@ class DecisionService:
 
     def deadline_status(self, incident_id: str, as_of: datetime | None = None) -> DeadlineStatus:
         incident = self.get_incident(incident_id)
+        if incident.status == IncidentStatus.FILED:
+            return DeadlineStatus(
+                status=DeadlineState.NOT_APPLICABLE, deadline=None, business_days=0
+            )
         deadline = incident.current_decision.deadline if incident.current_decision else None
         return self.calendar.describe_deadline(
             deadline, as_of if as_of is not None else self.clock()

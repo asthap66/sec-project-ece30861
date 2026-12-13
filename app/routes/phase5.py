@@ -1,12 +1,17 @@
 """Phase 5 contract routes: corrections, filing and timeline."""
 
+from json import JSONDecodeError
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Path
+from fastapi import APIRouter, Depends, Path, Request
+from fastapi.exceptions import RequestValidationError
+from pydantic import BaseModel, ValidationError
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from app.db import get_db
 from app.deadline_calendar import SHARED_CALENDAR
+from app.routes.decisions import request_errors
 from app.schemas import (
     CorrectionCreate,
     DecisionCreated,
@@ -41,27 +46,66 @@ ERRORS: dict[int | str, dict[str, Any]] = {
     503: {"description": "Phase 5 persistence unavailable"},
 }
 
+correction_schema = CorrectionCreate.model_json_schema(by_alias=True)
+correction_definitions = correction_schema.pop("$defs", {})
+correction_schema["properties"]["decision"] = correction_definitions["MaterialityDecision"]
+filing_schema = FilingCreate.model_json_schema(by_alias=True)
+
+
+async def parse_body[BodyModel: BaseModel](request: Request, model: type[BodyModel]) -> BodyModel:
+    try:
+        body = await request.json()
+    except (JSONDecodeError, UnicodeDecodeError) as exc:
+        raise RequestValidationError(
+            [{"type": "json_invalid", "loc": ("body",), "msg": "Invalid JSON"}]
+        ) from exc
+    try:
+        return model.model_validate(body)
+    except ValidationError as exc:
+        raise request_errors(exc, "body") from exc
+
 
 @router.post(
     "/incidents/{incidentId}/corrections",
     status_code=201,
     response_model=DecisionCreated,
     responses=ERRORS,
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {"application/json": {"schema": correction_schema}},
+        }
+    },
 )
-def correct_decision(
-    incident_id: IncidentId, data: CorrectionCreate, service: Service
+async def correct_decision(
+    incident_id: IncidentId, request: Request, service: Service
 ) -> DecisionCreated:
-    return service.correct_decision(incident_id, data)
+    await run_in_threadpool(service.get_incident, incident_id)
+    data = await parse_body(request, CorrectionCreate)
+    return await run_in_threadpool(service.correct_decision, incident_id, data)
 
 
 @router.post(
     "/incidents/{incidentId}/filing",
+    description=(
+        "filedAt must be at or after the current material determination and not in the future."
+    ),
     status_code=201,
     response_model=FilingCreated,
     responses=ERRORS,
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {"application/json": {"schema": filing_schema}},
+        }
+    },
 )
-def record_filing(incident_id: IncidentId, data: FilingCreate, service: Service) -> FilingCreated:
-    return service.record_filing(incident_id, data)
+async def record_filing(
+    incident_id: IncidentId, request: Request, service: Service
+) -> FilingCreated:
+    await run_in_threadpool(service.get_incident, incident_id)
+    data = await parse_body(request, FilingCreate)
+    return await run_in_threadpool(service.record_filing, incident_id, data)
 
 
 @router.get("/incidents/{incidentId}/timeline", response_model=IncidentTimeline, responses=ERRORS)

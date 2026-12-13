@@ -14,7 +14,7 @@ written out here rather than computed with the production calendar.
 """
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from threading import Barrier
 from typing import Any
 
@@ -412,12 +412,42 @@ def test_material_correction_outside_the_calendar_years_writes_nothing(
 def test_filing_outside_the_calendar_years_writes_nothing(
     database: str, client: TestClient
 ) -> None:
+    from collections.abc import Iterator
+
+    from app.deadline_calendar import SHARED_CALENDAR
+    from app.routes.phase5 import get_phase5_service
+    from app.services.phase5 import Phase5Service
+    from app.services.phase5_store import SQLAlchemyPhase5Repository
+
     incident, _ = material(client)
     late = {"filedAt": "2028-01-05T12:00:00-05:00", "accessionNumber": "x"}
+
+    def service_after_filing() -> Iterator[Phase5Service]:
+        with db_module.get_session_factory()() as session:
+            yield Phase5Service(
+                SQLAlchemyPhase5Repository(session),
+                SHARED_CALENDAR,
+                clock=lambda: datetime(2029, 1, 1, tzinfo=UTC),
+            )
+
+    assert hasattr(client.app, "dependency_overrides")
+    client.app.dependency_overrides[get_phase5_service] = service_after_filing
     response = file(client, incident, late)
     assert response.status_code == 400 and response.json()["error"] == "DATE_OUT_OF_RANGE"
     assert counts() == (1, 0)
     assert detail(client, incident)["status"] == "MATERIAL_PENDING_FILING"
+
+
+def test_invalid_filing_time_preserves_database_and_timeline(
+    database: str, client: TestClient
+) -> None:
+    incident, _ = material(client)
+    before, history, row_counts = detail(client, incident), timeline(client, incident), counts()
+    response = file(client, incident, {"filedAt": "2025-09-01T12:00:00Z", "accessionNumber": "x"})
+    assert response.status_code == 400 and response.json()["error"] == "INVALID_FILED_AT"
+    assert "filedAt" in response.json()["message"]
+    assert detail(client, incident) == before and timeline(client, incident) == history
+    assert counts() == row_counts
 
 
 def test_late_on_a_weekend_is_late_with_zero_business_days(

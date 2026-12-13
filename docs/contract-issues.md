@@ -10,6 +10,7 @@ Sources checked: the pod's common contract in *Phase 2 - Pod.pdf* and the user-s
 | 2 | Phase 2 AC-02 mentions listing incidents, but the Phase 2 interface table omits `GET /incidents`. Does the route exist? | Confirmed conflict; proposal awaiting pod agreement | AC-02 uses listing; Q5.1 omits a list route. See [Issue 2](#issue-2-get-incidents) below. No extra endpoint added. |
 | 3 | Agree exact field length limits (and the whitespace policy) for incident and evidence fields. | Open | Q5.2 explicitly leaves title/description maximum lengths to team agreement; no numeric limits are provided. Existing nonblank checks preserve submitted text. Integration now reuses shared provisional storage limits (title 200, description 5000, reporterName/source 500) so oversized inputs return 400; these numbers are not pod-approved and need coordinated config/schema/migration review. |
 | 4 | Confirm error response formats, and the precedence between validation and authentication failures (e.g. invalid body with a missing API key). | Resolved by the spec | Q3.2 Model 4: authentication, endpoint/method, incident existence, body validation, workflow state. Q5 requires error/message JSON; REQ-02 and Model 4 require the bad field name for 400. Feature routes now use shared authentication/error infrastructure and check evidence parent existence before parsing the body. Real-app tests exercise authentication-first ordering with an injected repository; PostgreSQL execution remains unverified locally. Exact incident/evidence error codes are not enumerated. |
+| 5 | May the system `POST /test/setup` omit the `setup` field? | Open; coordinate with Mohit and the pod | The student-facing testing-interface specification, System section, page 5, shows `setup: {}` when no starting data is needed, but does not explicitly define the response if the field is omitted. The current system accepts an explicit empty object or an omitted field, defaulting the latter to `{}`; a completely missing request body returns 400. OpenAPI describes this implemented behavior. Agree whether omission is permitted before changing the interface or its tests. |
 
 These are observations from the supplied specification, not newly negotiated pod
 decisions. For Phase 3 only incident/evidence operations are implemented; Q6.1
@@ -90,7 +91,18 @@ invented from the current implementation.
 
 ## Phase 6 review (2026-12-12)
 
-The two service questions above are now reproduced black-box against the
+**Phase 6 pod-approved clarification and implementation:** PH5-1 and PH5-2
+are implemented locally. A currently FILED incident has deadline status
+`NOT_APPLICABLE`, null deadline and zero business days for every valid `as_of`,
+including historical times; incident detail retains the original deadline and
+filing classification. Filing `filedAt` must be at or after the current
+materiality determination and no later than the application clock, compared as
+instants; violations return 400 identifying `filedAt` without a write. These
+are clarifications approved by the pod, not explicit Phase 2 requirements.
+The table below records the original findings; deployed and reciprocal
+verification of the implementation remains outstanding.
+
+Historical finding, before the Phase 6 clarification: the two service questions were reproduced black-box against the
 integrated adapter and tracked as PH5-1 and PH5-2 with regression tests
 (`tests/acceptance/test_phase5_known_issues.py`, strict xfail). Neither changes
 production behavior; both wait on a pod decision.

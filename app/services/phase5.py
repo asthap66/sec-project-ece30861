@@ -88,6 +88,15 @@ class Phase5Service(DecisionService):
                 raise ApiError(
                     409, "CONFLICT", "Filing requires a material decision pending filing"
                 )
+            if (
+                data.filed_at < incident.current_decision.determined_at
+                or data.filed_at > self.clock()
+            ):
+                raise ApiError(
+                    400,
+                    "INVALID_FILED_AT",
+                    "filedAt must not be before determinedAt or in the future",
+                )
             deadline = self.calendar.calculate_deadline(incident.current_decision.determined_at)
             description = self.calendar.describe_deadline(deadline, data.filed_at)
             late = description.status == DeadlineState.OVERDUE

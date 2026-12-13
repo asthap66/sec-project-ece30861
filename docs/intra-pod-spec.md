@@ -1,5 +1,18 @@
 # Intra-pod API specification for the endpoint registry
 
+## Phase 6 pod-approved clarifications
+
+For a currently FILED incident, `GET /incidents/{incidentId}/deadline-status`
+returns `{"status":"NOT_APPLICABLE","deadline":null,"businessDays":0}`.
+The optional `as_of` does not reconstruct historical incident state; incident
+detail retains the material decision's deadline and filing classification.
+For `POST /incidents/{incidentId}/filing`, `filedAt` must be at or after the
+current material determination and not in the future relative to the server
+clock. Comparisons use instants; violations return 400 identifying `filedAt`
+without changing records. These are Phase 6 pod-approved clarifications, not
+explicit rules in the original Phase 2 specification. Local implementation
+is complete; deployed verification is pending.
+
 This document gives the pod teams the interface needed to call and test the
 Phase 3 incident and evidence API. Both implementations use the common Phase 2
 pod specification v1.0, Q5.1-Q5.3, with the Phase 3 scope in Q6.1.

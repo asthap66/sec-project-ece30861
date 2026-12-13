@@ -87,6 +87,10 @@ erDiagram
 
 ## 2. Incident state machine (as implemented)
 
+Phase 6 pod clarification: currently FILED has no outstanding deadline status
+(`NOT_APPLICABLE`, null deadline, zero business days), independent of `as_of`.
+The current decision deadline and recorded filing remain available in detail.
+
 Changed from Phase 4: adds corrections and the FILED state; FILED is terminal.
 Status is never stored; `decision_status()` derives it from the current decision
 and the filing.
@@ -121,7 +125,8 @@ value is 400 `INVALID_CORRECTS_DECISION_ID` (pod has not fixed 400 vs 409).
 
 Changed from Phase 4: same lock-validate-append-commit pattern, now in
 `SQLAlchemyPhase5Repository`, with two new append operations. The route
-parses the body **before** looking up the incident (see section 5).
+checks the incident before parsing the body; the transaction then locks and
+revalidates the incident and workflow state before writing (see section 5).
 
 ```mermaid
 sequenceDiagram
@@ -134,7 +139,8 @@ sequenceDiagram
     participant DB as PostgreSQL
     Client->>Auth: POST corrections or filing + X-API-Key
     Auth->>Route: authenticated (else 401)
-    Route->>Route: parse body (400 on invalid, even for an unknown incident)
+    Route->>S: get incident (404 if absent)
+    Route->>Route: parse body (400 if invalid)
     Route->>S: correct_decision / record_filing
     S->>R: transaction(incidentId)
     R->>DB: ROLLBACK, then SELECT incident FOR UPDATE
@@ -150,6 +156,7 @@ sequenceDiagram
         end
         S->>R: append_correction: INSERT decisions (corrects_decision_id) + links
     else filing
+        S->>S: validate filedAt against current determinedAt and server clock (400)
         S->>C: deadline + describe_deadline(filedAt)
         C-->>S: ON_TIME or LATE, business days (400 if outside 2025-2027)
         S->>R: append_filing: INSERT filings
@@ -191,7 +198,7 @@ sequenceDiagram
 | Route | Order implemented | Matches Model 4 (auth, route, incident, body, state)? |
 | --- | --- | --- |
 | `POST /incidents/{id}/evidence`, `POST /incidents/{id}/decisions` | auth, incident, body, state | Yes |
-| `POST /incidents/{id}/corrections`, `POST /incidents/{id}/filing` | auth, **body, incident**, state | **No**: malformed body on an unknown incident gives 400 instead of 404 (found by the other pod's tester, 2026-11-22; system defect, owner Astha, not yet fixed) |
+| `POST /incidents/{id}/corrections`, `POST /incidents/{id}/filing` | auth, route/method, incident, body, transactional revalidation and state | Yes; unknown incident precedes malformed body (fixed in `01b1223`) |
 | `GET /incidents/{id}/timeline` | auth, incident | Yes (no body) |
 
 ## 6. Deployment (unchanged architecture; Phase 5 values)

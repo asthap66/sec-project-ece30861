@@ -2,6 +2,7 @@
 
 from collections.abc import Iterator
 from contextlib import contextmanager
+from copy import deepcopy
 from datetime import UTC, datetime
 
 import pytest
@@ -80,6 +81,94 @@ DECISION = {
     "rationale": "Impact",
     "evidenceIds": ["EVD-001"],
 }
+
+
+@pytest.mark.parametrize("filed", ["2025-10-03T12:00:00-04:00", "2025-10-06T12:00:00-04:00"])
+@pytest.mark.parametrize(
+    "as_of",
+    [None, "2025-10-01T12:00:00-04:00", "2025-10-03T12:00:00-04:00", "2025-10-07T12:00:00-04:00"],
+)
+def test_filed_deadline_status_preserves_detail(
+    workflow: tuple[Phase5Service, Repository], filed: str, as_of: str | None
+) -> None:
+    service, repo = workflow
+    service.record_decision("INC-001", DecisionCreate.model_validate(DECISION))
+    service.record_filing(
+        "INC-001", FilingCreate.model_validate({"filedAt": filed, "accessionNumber": "A"})
+    )
+    before = service.get_incident("INC-001")
+    history = deepcopy(repo.history)
+    result = service.deadline_status("INC-001", datetime.fromisoformat(as_of) if as_of else None)
+    assert result.model_dump(mode="json") == {
+        "status": "NOT_APPLICABLE",
+        "deadline": None,
+        "businessDays": 0,
+    }
+    assert service.get_incident("INC-001") == before and repo.history == history
+    assert (
+        before.current_decision is not None
+        and str(before.current_decision.deadline) == "2025-10-03"
+    )
+    assert before.filing is not None and before.filing.timeliness == (
+        "LATE" if "10-06" in filed else "ON_TIME"
+    )
+
+
+@pytest.mark.parametrize("filed", ["2025-09-29T15:59:59Z", "2026-10-01T00:00:01Z"])
+def test_filing_time_rejection_preserves_state(
+    workflow: tuple[Phase5Service, Repository], filed: str
+) -> None:
+    service, repo = workflow
+    service.record_decision("INC-001", DecisionCreate.model_validate(DECISION))
+    before = deepcopy((repo.incidents, repo.history))
+    with pytest.raises(ApiError) as exc:
+        service.record_filing(
+            "INC-001", FilingCreate.model_validate({"filedAt": filed, "accessionNumber": "A"})
+        )
+    assert exc.value.status_code == 400 and exc.value.code == "INVALID_FILED_AT"
+    assert (repo.incidents, repo.history) == before
+
+
+@pytest.mark.parametrize(
+    "filed", ["2025-09-29T12:00:00-04:00", "2025-09-29T17:00:00+01:00", "2025-09-30T12:00:00-04:00"]
+)
+def test_filing_time_accepts_equal_instants_and_later(
+    workflow: tuple[Phase5Service, Repository], filed: str
+) -> None:
+    service, _ = workflow
+    service.record_decision("INC-001", DecisionCreate.model_validate(DECISION))
+    result = service.record_filing(
+        "INC-001", FilingCreate.model_validate({"filedAt": filed, "accessionNumber": "A"})
+    )
+    assert result.timeliness == "ON_TIME"
+
+
+def test_filing_checks_corrected_determination_and_state_first(
+    workflow: tuple[Phase5Service, Repository],
+) -> None:
+    service, repo = workflow
+    invalid = FilingCreate.model_validate(
+        {"filedAt": "2025-09-29T16:00:00Z", "accessionNumber": "A"}
+    )
+    with pytest.raises(ApiError) as exc:
+        service.record_filing("INC-001", invalid)
+    assert exc.value.status_code == 409
+    first = service.record_decision("INC-001", DecisionCreate.model_validate(DECISION))
+    service.correct_decision(
+        "INC-001",
+        CorrectionCreate.model_validate(
+            {
+                **DECISION,
+                "correctsDecisionId": first.decision_id,
+                "determinedAt": "2025-09-30T12:00:00-04:00",
+            }
+        ),
+    )
+    before = deepcopy((repo.incidents, repo.history))
+    with pytest.raises(ApiError) as exc:
+        service.record_filing("INC-001", invalid)
+    assert exc.value.status_code == 400 and exc.value.code == "INVALID_FILED_AT"
+    assert (repo.incidents, repo.history) == before
 
 
 def test_correction_preserves_original_and_changes_current(
@@ -191,7 +280,7 @@ def test_missing_incident_and_failed_commit(workflow: tuple[Phase5Service, Repos
     assert len(repo.history) == 1 and service.get_incident("INC-001") == before
 
 
-def test_phase5_routes_require_auth_and_use_the_integrated_adapter(
+def test_phase5_routes_require_auth(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from fastapi.testclient import TestClient
@@ -213,11 +302,19 @@ def test_phase5_routes_require_auth_and_use_the_integrated_adapter(
                 assert (
                     client.request(method, path, headers={"X-API-Key": "wrong"}).status_code == 401
                 )
-                if method == "POST":
-                    # The persistence adapter is integrated: a valid key reaches
-                    # request validation instead of the old 503 placeholder.
-                    response = client.request(method, path, headers={"X-API-Key": "test-secret"})
-                    assert response.status_code == 400
-                    assert response.json()["error"] != "PHASE5_DEPENDENCIES_UNAVAILABLE"
     finally:
         get_settings.cache_clear()
+
+
+def test_phase5_dependency_uses_integrated_adapter() -> None:
+    from unittest.mock import Mock
+
+    from sqlalchemy.orm import Session
+
+    from app.routes.phase5 import get_phase5_repository, get_phase5_service
+    from app.services.phase5_store import SQLAlchemyPhase5Repository
+
+    session = Mock(spec=Session)
+    repository = get_phase5_repository(session)
+    assert isinstance(repository, SQLAlchemyPhase5Repository)
+    assert get_phase5_service(repository).repository is repository
