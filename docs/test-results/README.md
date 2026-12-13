@@ -21,3 +21,14 @@ testing directions.
 | 2026-10-18 | Other team's deployment (incident-clock) | [Our suite: 45 passed, 0 failed, 3 skipped (reset tests, on purpose)](2026-10-18-cross-team-ours-on-theirs.md) |
 
 CI also runs the acceptance suite and an AC-16 smoke test (persistence across an app restart, reset, response time) against an app inside the CI job on every push. Those runs are regression checks, not recorded results.
+
+## Phase 6 (2026-12-12)
+
+See [the Phase 6 testing report](../phase6/mohit-testing-report.md) for the
+independent testing work on branch `mohit-phase6`: regression coverage for the
+two documented Phase 5 service issues (PH5-1, PH5-2, strict xfail), the tester
+plugin now recording the tested revision from `X-App-Commit`, and
+`scripts.summarize_results` producing counts/duration/revision evidence (now a
+`*-summary.json` CI artifact per selection). No Phase 5 deployed, reciprocal,
+coverage, revision, or reset-window result exists yet; those remain pending on
+Srihari and the pod.
