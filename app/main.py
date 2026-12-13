@@ -104,10 +104,73 @@ def _document_api_key(application: FastAPI) -> None:
             schema["security"] = [{"ApiKey": []}]
             for method in schema.get("paths", {}).get("/health", {}).values():
                 method["security"] = []
+            _document_errors(schema)
             application.openapi_schema = schema
         return application.openapi_schema
 
     application.openapi = openapi  # type: ignore[method-assign]
+
+
+def _document_errors(schema: dict[str, Any]) -> None:
+    """Describe the error handlers without changing route execution."""
+    components = schema["components"].setdefault("schemas", {})
+    components["ApiErrorResponse"] = {
+        "type": "object",
+        "required": ["error", "message"],
+        "properties": {"error": {"type": "string"}, "message": {"type": "string"}},
+    }
+    components["TestingErrorResponse"] = {
+        "type": "object",
+        "required": ["message", "source"],
+        "properties": {
+            "message": {"type": "string"},
+            "source": {"type": "string", "const": "system"},
+            "error": {"type": "string"},
+        },
+    }
+    errors: dict[tuple[str, str], tuple[int, ...]] = {
+        ("/health", "get"): (500,),
+        ("/reset", "post"): (401, 500),
+        ("/incidents", "post"): (400, 401, 500),
+        ("/incidents/{incidentId}", "get"): (400, 401, 404, 500, 503),
+        ("/incidents/{incidentId}/evidence", "post"): (400, 401, 404, 500, 503),
+        ("/incidents/{incidentId}/decisions", "post"): (400, 401, 404, 409, 500, 503),
+        ("/incidents/{incidentId}/deadline-status", "get"): (400, 401, 404, 500, 503),
+        ("/incidents/{incidentId}/corrections", "post"): (400, 401, 404, 409, 500, 503),
+        ("/incidents/{incidentId}/filing", "post"): (400, 401, 404, 409, 500, 503),
+        ("/incidents/{incidentId}/timeline", "get"): (400, 401, 404, 500, 503),
+        ("/test/setup", "post"): (400, 401, 409, 500),
+        ("/test/report", "get"): (400, 401, 404, 500),
+    }
+    descriptions = {
+        400: "Invalid request",
+        401: "Missing or invalid API key",
+        404: "Resource not found",
+        409: "State conflict",
+        500: "Internal server error",
+        503: "Dependency unavailable",
+    }
+    for (path, method), statuses in errors.items():
+        responses = schema["paths"][path][method]["responses"]
+        responses.pop("422", None)
+        for code in list(responses):
+            if code.isdigit() and int(code) >= 400 and int(code) not in statuses:
+                del responses[code]
+        for status in statuses:
+            reference = "TestingErrorResponse" if path.startswith("/test/") else "ApiErrorResponse"
+            body: dict[str, Any] = {"$ref": f"#/components/schemas/{reference}"}
+            if path.startswith("/test/") and status == 500:
+                body = {"oneOf": [body, {"$ref": "#/components/schemas/ApiErrorResponse"}]}
+            responses[str(status)] = {
+                "description": descriptions[status],
+                "content": {"application/json": {"schema": body}},
+            }
+    schema["paths"]["/test/setup"]["post"]["requestBody"] = {
+        "required": True,
+        "content": {
+            "application/json": {"schema": test_interface.SetupRequest.model_json_schema()}
+        },
+    }
 
 
 def create_app() -> FastAPI:
