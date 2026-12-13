@@ -162,6 +162,42 @@ def test_filing_and_conflicts(
     assert service.get_incident("INC-001") == before and len(repo.history) == 1
 
 
+@pytest.mark.parametrize(
+    ("filed", "timeliness"),
+    [("2025-10-03T12:00:00-04:00", "ON_TIME"), ("2025-10-06T12:00:00-04:00", "LATE")],
+)
+def test_filed_deadline_is_inactive_without_changing_history(
+    workflow: tuple[Phase5Service, Repository], filed: str, timeliness: str
+) -> None:
+    service, repo = workflow
+    decision = service.record_decision("INC-001", DecisionCreate.model_validate(DECISION))
+    assert str(decision.deadline) == "2025-10-03"
+    result = service.record_filing(
+        "INC-001", FilingCreate.model_validate({"filedAt": filed, "accessionNumber": "example"})
+    )
+    assert result.timeliness == timeliness
+    before = service.get_incident("INC-001")
+    history = [item.model_copy(deep=True) for item in repo.history]
+    for as_of in (
+        None,
+        datetime(2025, 10, 1, 16, tzinfo=UTC),
+        datetime(2025, 10, 6, 16, tzinfo=UTC),
+    ):
+        assert service.deadline_status("INC-001", as_of).model_dump(mode="json") == {
+            "status": "NOT_APPLICABLE",
+            "deadline": None,
+            "businessDays": 0,
+        }
+    assert service.get_incident("INC-001") == before
+    assert before.status == "FILED" and before.filing is not None
+    assert before.filing.timeliness == timeliness
+    assert (
+        before.current_decision is not None
+        and str(before.current_decision.deadline) == "2025-10-03"
+    )
+    assert repo.history == history
+
+
 def test_filing_schema() -> None:
     assert (
         FilingCreate.model_validate(
