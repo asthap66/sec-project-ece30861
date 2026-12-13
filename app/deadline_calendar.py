@@ -12,7 +12,9 @@ Rules (Phase 2 contract, Model 3 and AC-09/AC-10/AC-11):
 - PENDING through the whole Eastern due date, OVERDUE from the next day.
 - businessDays: for PENDING, business days left after the as_of date up to
   and including the due date (0 on the due date). For OVERDUE, business days
-  after the due date up to and including the as_of date. Model 3 example:
+  after the due date up to and including the as_of date; an as_of (or filing)
+  date on a weekend or holiday counts up to the next business day, so a
+  Saturday after a Friday deadline is 1 late (pod alignment, Phase 6). Model 3 example:
   deadline 2026-10-02 gives PENDING 1 on Oct 1, OVERDUE 1 on Oct 5,
   OVERDUE 2 on Oct 6.
 - No deadline (no decision, or NOT_MATERIAL) is NOT_APPLICABLE with
@@ -113,10 +115,18 @@ class DeadlineCalendar:
                 deadline=deadline,
                 business_days=self._business_days_between(today, deadline),
             )
+        # Overdue on a weekend or holiday counts up to the next business day: a
+        # Saturday after a Friday deadline is 1 business day late, not 0. This is
+        # the other pod's reading (IncidentClock tester, AC-11 weekend boundary)
+        # and keeps "OVERDUE" from ever reporting 0 days late. Weekdays are
+        # unchanged (Model 3: OVERDUE 1 on Oct 5, 2 on Oct 6).
+        counted_to = today
+        while not self.is_business_day(counted_to):
+            counted_to += timedelta(days=1)
         return DeadlineStatus(
             status=DeadlineState.OVERDUE,
             deadline=deadline,
-            business_days=self._business_days_between(deadline, today),
+            business_days=self._business_days_between(deadline, counted_to),
         )
 
 

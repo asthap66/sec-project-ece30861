@@ -45,7 +45,7 @@ def test_filing_date_oracles_use_eastern_calendar_date(case: dict[str, Any]) -> 
             "before-deadline": 0,
             "on-deadline": 0,
             "end-of-deadline": 0,
-            "after-deadline": 0,
+            "after-deadline": 1,  # Saturday after a Friday deadline: next business day
             "after-business-day": 1,
         }[case["name"]]
     )
