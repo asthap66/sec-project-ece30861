@@ -1,0 +1,710 @@
+{
+  "conditions": {
+    "date": "2026-12-13T15:47:27Z",
+    "target": "http://127.0.0.1:8766",
+    "client_commit": "349b9ec",
+    "client_host": "Darwin arm64, Python 3.12.11"
+  },
+  "incidents": [
+    {
+      "title": "[synthetic 000] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-039"
+    },
+    {
+      "title": "[synthetic 001] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-040"
+    },
+    {
+      "title": "[synthetic 002] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-041"
+    },
+    {
+      "title": "[synthetic 003] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-042"
+    },
+    {
+      "title": "[synthetic 004] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-043"
+    },
+    {
+      "title": "[synthetic 005] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-044"
+    },
+    {
+      "title": "[synthetic 006] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-045"
+    },
+    {
+      "title": "[synthetic 007] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-046"
+    },
+    {
+      "title": "[synthetic 008] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-047"
+    },
+    {
+      "title": "[synthetic 009] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-048"
+    },
+    {
+      "title": "[synthetic 010] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-049"
+    },
+    {
+      "title": "[synthetic 011] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-050"
+    },
+    {
+      "title": "[synthetic 012] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-051"
+    },
+    {
+      "title": "[synthetic 013] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-052"
+    },
+    {
+      "title": "[synthetic 014] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-053"
+    },
+    {
+      "title": "[synthetic 015] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-054"
+    },
+    {
+      "title": "[synthetic 016] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-055"
+    },
+    {
+      "title": "[synthetic 017] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-056"
+    },
+    {
+      "title": "[synthetic 018] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-057"
+    },
+    {
+      "title": "[synthetic 019] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-058"
+    },
+    {
+      "title": "[synthetic 020] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-059"
+    },
+    {
+      "title": "[synthetic 021] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-060"
+    },
+    {
+      "title": "[synthetic 022] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-061"
+    },
+    {
+      "title": "[synthetic 023] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-062"
+    },
+    {
+      "title": "[synthetic 024] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-063"
+    },
+    {
+      "title": "[synthetic 025] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-064"
+    },
+    {
+      "title": "[synthetic 026] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-065"
+    },
+    {
+      "title": "[synthetic 027] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-066"
+    },
+    {
+      "title": "[synthetic 028] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-067"
+    },
+    {
+      "title": "[synthetic 029] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-068"
+    },
+    {
+      "title": "[synthetic 030] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-069"
+    },
+    {
+      "title": "[synthetic 031] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-070"
+    },
+    {
+      "title": "[synthetic 032] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-071"
+    },
+    {
+      "title": "[synthetic 033] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-072"
+    },
+    {
+      "title": "[synthetic 034] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-073"
+    },
+    {
+      "title": "[synthetic 035] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-074"
+    },
+    {
+      "title": "[synthetic 036] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-075"
+    },
+    {
+      "title": "[synthetic 037] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-076"
+    },
+    {
+      "title": "[synthetic 038] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-077"
+    },
+    {
+      "title": "[synthetic 039] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-078"
+    },
+    {
+      "title": "[synthetic 040] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-079"
+    },
+    {
+      "title": "[synthetic 041] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-080"
+    },
+    {
+      "title": "[synthetic 042] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-081"
+    },
+    {
+      "title": "[synthetic 043] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-082"
+    },
+    {
+      "title": "[synthetic 044] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-083"
+    },
+    {
+      "title": "[synthetic 045] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-084"
+    },
+    {
+      "title": "[synthetic 046] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-085"
+    },
+    {
+      "title": "[synthetic 047] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-086"
+    },
+    {
+      "title": "[synthetic 048] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-087"
+    },
+    {
+      "title": "[synthetic 049] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-088"
+    },
+    {
+      "title": "[synthetic 050] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-089"
+    },
+    {
+      "title": "[synthetic 051] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-090"
+    },
+    {
+      "title": "[synthetic 052] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-091"
+    },
+    {
+      "title": "[synthetic 053] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-092"
+    },
+    {
+      "title": "[synthetic 054] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-093"
+    },
+    {
+      "title": "[synthetic 055] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-094"
+    },
+    {
+      "title": "[synthetic 056] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-095"
+    },
+    {
+      "title": "[synthetic 057] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-096"
+    },
+    {
+      "title": "[synthetic 058] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-097"
+    },
+    {
+      "title": "[synthetic 059] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-098"
+    },
+    {
+      "title": "[synthetic 060] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-099"
+    },
+    {
+      "title": "[synthetic 061] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-100"
+    },
+    {
+      "title": "[synthetic 062] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-101"
+    },
+    {
+      "title": "[synthetic 063] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-102"
+    },
+    {
+      "title": "[synthetic 064] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-103"
+    },
+    {
+      "title": "[synthetic 065] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-104"
+    },
+    {
+      "title": "[synthetic 066] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-105"
+    },
+    {
+      "title": "[synthetic 067] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-106"
+    },
+    {
+      "title": "[synthetic 068] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-107"
+    },
+    {
+      "title": "[synthetic 069] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-108"
+    },
+    {
+      "title": "[synthetic 070] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-109"
+    },
+    {
+      "title": "[synthetic 071] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-110"
+    },
+    {
+      "title": "[synthetic 072] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-111"
+    },
+    {
+      "title": "[synthetic 073] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-112"
+    },
+    {
+      "title": "[synthetic 074] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-113"
+    },
+    {
+      "title": "[synthetic 075] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-114"
+    },
+    {
+      "title": "[synthetic 076] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-115"
+    },
+    {
+      "title": "[synthetic 077] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-116"
+    },
+    {
+      "title": "[synthetic 078] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-117"
+    },
+    {
+      "title": "[synthetic 079] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-118"
+    },
+    {
+      "title": "[synthetic 080] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-119"
+    },
+    {
+      "title": "[synthetic 081] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-120"
+    },
+    {
+      "title": "[synthetic 082] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-121"
+    },
+    {
+      "title": "[synthetic 083] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-122"
+    },
+    {
+      "title": "[synthetic 084] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-123"
+    },
+    {
+      "title": "[synthetic 085] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-124"
+    },
+    {
+      "title": "[synthetic 086] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-125"
+    },
+    {
+      "title": "[synthetic 087] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-126"
+    },
+    {
+      "title": "[synthetic 088] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-127"
+    },
+    {
+      "title": "[synthetic 089] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-128"
+    },
+    {
+      "title": "[synthetic 090] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-129"
+    },
+    {
+      "title": "[synthetic 091] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-130"
+    },
+    {
+      "title": "[synthetic 092] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-131"
+    },
+    {
+      "title": "[synthetic 093] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-132"
+    },
+    {
+      "title": "[synthetic 094] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-133"
+    },
+    {
+      "title": "[synthetic 095] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-134"
+    },
+    {
+      "title": "[synthetic 096] Order system ransomware",
+      "description": "Encryption detected on production servers.",
+      "discoveredAt": "2026-09-21T14:30:00-04:00",
+      "reporterName": "Security Operations",
+      "incidentId": "INC-135"
+    },
+    {
+      "title": "[synthetic 097] Phishing campaign against finance team",
+      "description": "Several employees reported credential-harvesting emails.",
+      "discoveredAt": "2025-03-14T09:30:00Z",
+      "reporterName": "Help Desk",
+      "incidentId": "INC-136"
+    },
+    {
+      "title": "[synthetic 098] Unauthorized VPN login",
+      "description": "Successful VPN login from an unrecognized country.",
+      "discoveredAt": "2025-11-02T08:15:00+05:30",
+      "reporterName": "Network Monitoring",
+      "incidentId": "INC-137"
+    },
+    {
+      "title": "[synthetic 099] Exfiltraci\u00f3n de datos \u2014 servidor de RR. HH.",
+      "description": "Transferencia saliente inusual detectada (\u2248 4 GB).",
+      "discoveredAt": "2024-07-01T23:59:59-07:00",
+      "reporterName": "\u00c9quipe SOC",
+      "incidentId": "INC-138"
+    }
+  ]
+}

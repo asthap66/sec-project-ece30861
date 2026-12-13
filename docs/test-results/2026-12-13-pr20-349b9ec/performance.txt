@@ -1,0 +1,38 @@
+{
+  "conditions": {
+    "date": "2026-12-13T15:48:00Z",
+    "target": "http://127.0.0.1:8766",
+    "client_commit": "349b9ec",
+    "client_host": "Darwin arm64, Python 3.12.11",
+    "incidents_loaded": 100,
+    "load_seconds": 0.38,
+    "mode": "sequential, one request at a time",
+    "seed": 30861
+  },
+  "summary": {
+    "requests": 200,
+    "errors": 0,
+    "within_threshold": 200,
+    "share_within_threshold": 1.0,
+    "threshold_seconds": 1.0,
+    "required_share": 0.95,
+    "p50_ms": 9.9,
+    "p95_ms": 20.8,
+    "max_ms": 71.2,
+    "by_operation": {
+      "GET health": {
+        "count": 10,
+        "p50_ms": 1.2
+      },
+      "GET incident": {
+        "count": 150,
+        "p50_ms": 9.5
+      },
+      "POST evidence": {
+        "count": 40,
+        "p50_ms": 13.2
+      }
+    },
+    "passed": true
+  }
+}
