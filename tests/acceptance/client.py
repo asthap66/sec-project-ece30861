@@ -15,6 +15,17 @@ API_KEY_HEADER = "X-API-Key"
 LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "0.0.0.0"})  # noqa: S104
 
 
+def _log_request(method: str, path: str) -> None:
+    """Append "METHOD path" to TESTER_REQUEST_LOG when the tester sets it, so it
+    can count which pod operations the suite exercised (component coverage).
+    Only the method and path: no keys, bodies or query values."""
+    log = os.environ.get("TESTER_REQUEST_LOG")
+    if not log:
+        return
+    with open(log, "a", encoding="utf-8") as handle:
+        handle.write(f"{method.upper()} {path.split('?', 1)[0]}\n")
+
+
 class Auth(Enum):
     """Which credential a request carries."""
 
@@ -78,6 +89,7 @@ class ApiClient:
             sent[API_KEY_HEADER] = self.config.api_key
         elif auth is Auth.WRONG:
             sent[API_KEY_HEADER] = self.wrong_key()
+        _log_request(method, path)
         return self._http.request(method, path, json=json, params=params, headers=sent)
 
     def get(

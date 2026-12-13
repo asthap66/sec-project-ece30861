@@ -68,13 +68,22 @@ def test_coverage_fields() -> None:
     planned = [F + "test_ac01_a", F + "test_ac03_b", S + "test_health_is_public", F + "test_ac04_c"]
     records = {p: record(p, "passed") for p in planned[:3]}
     records[planned[3]] = record(planned[3], "skipped", "no key")
-    coverage = build_report("r", "https://t", planned, records, CODE)["coverage"]
+    requests = [
+        "GET /health",
+        "POST /incidents",
+        "GET /incidents/INC-001",
+        "GET /incidents/INC-002",
+    ]
+    coverage = build_report("r", "https://t", planned, records, CODE, requests=requests)["coverage"]
     assert coverage["code"] == CODE
-    # pod spec defines no components: null with a reason, never a substituted 0
-    assert coverage["component"]["covered"] is None and coverage["component"]["basis"]
+    # components are the pod's project operations; three distinct ones were called
+    component = coverage["component"]
+    assert (component["covered"], component["total"]) == (3, 10) and component["basis"]
     system = coverage["system"]
     assert (system["covered"], system["total"]) == (3, AC_TOTAL)  # skipped AC-04 not counted
     assert "AC-01" in system["basis"] and "AC-04" not in system["basis"]
+    # model coverage only for our own system (course spec, Phase 5 on)
+    assert "model" not in coverage
 
 
 def test_phase4_summary_does_not_claim_full_verification() -> None:
