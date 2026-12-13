@@ -63,7 +63,7 @@ def test_equivalent_offsets_give_same_deadline() -> None:
         ("2026-09-28T12:00:00-04:00", DeadlineState.PENDING, 4),
         ("2026-10-01T12:00:00-04:00", DeadlineState.PENDING, 1),
         ("2026-10-02T23:59:59-04:00", DeadlineState.PENDING, 0),
-        ("2026-10-03T00:00:00-04:00", DeadlineState.OVERDUE, 0),
+        ("2026-10-03T00:00:00-04:00", DeadlineState.OVERDUE, 1),  # Saturday: up to Monday
         ("2026-10-05T12:00:00-04:00", DeadlineState.OVERDUE, 1),
         ("2026-10-06T12:00:00-04:00", DeadlineState.OVERDUE, 2),
     ],

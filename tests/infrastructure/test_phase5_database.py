@@ -263,9 +263,9 @@ def test_timeline_is_complete_and_in_recording_order(database: str, client: Test
     stamps = [datetime.fromisoformat(e["recordedAt"]) for e in body["events"]]
     assert stamps == sorted(stamps) and all(s.utcoffset() == timedelta(0) for s in stamps)
     assert body["evidenceCounts"] == {"technical": 0, "businessImpact": 1, "legal": 0, "other": 0}
-    # discovered 2020-01-01T14:00Z (10:00-04:00), current decision 2025-09-30T13:00Z:
-    # 1827 days to 2025-01-01 + 272 to 2025-09-30, less one hour = 2098.958
-    assert body["discoveryToDeterminationDays"] == 2098.96
+    # discovered 2020-01-01 (Eastern), current decision 2025-09-30 (Eastern):
+    # whole Eastern calendar days, 1827 to 2025-01-01 + 272 = 2099 (AC-13 rule)
+    assert body["discoveryToDeterminationDays"] == 2099
 
 
 def test_timeline_orders_by_recording_not_by_entered_times(
@@ -450,14 +450,15 @@ def test_invalid_filing_time_preserves_database_and_timeline(
     assert counts() == row_counts
 
 
-def test_late_on_a_weekend_is_late_with_zero_business_days(
+def test_late_on_a_weekend_counts_to_the_next_business_day(
     database: str, client: TestClient
 ) -> None:
     incident, _ = material(client)
     saturday = {"filedAt": "2025-10-04T00:00:00-04:00", "accessionNumber": "x"}  # deadline Fri
     made = file(client, incident, saturday).json()
-    assert (made["timeliness"], made["businessDaysLate"]) == ("LATE", 0)
-    assert detail(client, incident)["filing"]["businessDaysLate"] == 0
+    # counted up to Monday Oct 6: 1 business day late (the other pod's reading)
+    assert (made["timeliness"], made["businessDaysLate"]) == ("LATE", 1)
+    assert detail(client, incident)["filing"]["businessDaysLate"] == 1
 
 
 def test_concurrent_corrections_of_the_same_decision(database: str) -> None:

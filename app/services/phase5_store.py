@@ -29,6 +29,7 @@ from datetime import datetime
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.deadline_calendar import eastern_date
 from app.errors import ApiError
 from app.models import Decision, DecisionEvidence, Evidence, Filing, Incident
 from app.schemas import (
@@ -60,11 +61,12 @@ _COUNT_FIELDS = {
 SECONDS_PER_DAY = 86_400
 
 
-def discovery_to_determination_days(discovered_at: datetime, determined_at: datetime) -> float:
-    """Elapsed days from discovery to the current decision's determination:
-    exact instants (timezone-independent), rounded to 2 decimal places.
-    Provisional pod rule; see docs/phase5/srihari-persistence-handoff.md."""
-    return round((determined_at - discovered_at).total_seconds() / SECONDS_PER_DAY, 2)
+def discovery_to_determination_days(discovered_at: datetime, determined_at: datetime) -> int:
+    """Whole Eastern calendar days from discovery to the current decision's
+    determination: the pod spec's AC-13 gives Sep 22 -> Sep 29, 2025 as 7, and
+    the other pod's tester expects 7 where exact elapsed time is 6.81. Replaces
+    the provisional exact-days rule (docs/phase5/srihari-persistence-handoff.md)."""
+    return (eastern_date(determined_at) - eastern_date(discovered_at)).days
 
 
 class _Phase5Transaction(_Transaction):

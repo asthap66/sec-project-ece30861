@@ -292,7 +292,7 @@ class IncidentTimeline(APISchema):
     incident_id: str
     events: list[HistoryEvent]
     evidence_counts: EvidenceCounts
-    discovery_to_determination_days: float | None
+    discovery_to_determination_days: int | None
 
 
 class IncidentDetail(IncidentResponse):
