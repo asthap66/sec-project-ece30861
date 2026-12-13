@@ -91,7 +91,18 @@ invented from the current implementation.
 
 ## Phase 6 review (2026-12-12)
 
-The two service questions above are now reproduced black-box against the
+**Phase 6 pod-approved clarification and implementation:** PH5-1 and PH5-2
+are implemented locally. A currently FILED incident has deadline status
+`NOT_APPLICABLE`, null deadline and zero business days for every valid `as_of`,
+including historical times; incident detail retains the original deadline and
+filing classification. Filing `filedAt` must be at or after the current
+materiality determination and no later than the application clock, compared as
+instants; violations return 400 identifying `filedAt` without a write. These
+are clarifications approved by the pod, not explicit Phase 2 requirements.
+The table below records the original findings; deployed and reciprocal
+verification of the implementation remains outstanding.
+
+Historical finding, before the Phase 6 clarification: the two service questions were reproduced black-box against the
 integrated adapter and tracked as PH5-1 and PH5-2 with regression tests
 (`tests/acceptance/test_phase5_known_issues.py`, strict xfail). Neither changes
 production behavior; both wait on a pod decision.

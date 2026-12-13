@@ -92,6 +92,14 @@ def test_phase5_openapi_request_matches_model(path: str, model: type[Any]) -> No
     assert '"$ref"' not in json.dumps(schema)
 
 
+def test_phase6_clarifications_are_documented() -> None:
+    paths = app.openapi()["paths"]
+    deadline = paths["/incidents/{incidentId}/deadline-status"]["get"]["description"]
+    filing = paths["/incidents/{incidentId}/filing"]["post"]["description"]
+    assert "NOT_APPLICABLE" in deadline and "historical" in deadline
+    assert "current material determination" in filing and "not in the future" in filing
+
+
 def test_phase5_openapi_timeline_and_filing_details() -> None:
     schemas = app.openapi()["components"]["schemas"]
     assert set(schemas["HistoryEvent"]["required"]) == {"eventType", "recordedAt", "referenceId"}

@@ -87,6 +87,10 @@ erDiagram
 
 ## 2. Incident state machine (as implemented)
 
+Phase 6 pod clarification: currently FILED has no outstanding deadline status
+(`NOT_APPLICABLE`, null deadline, zero business days), independent of `as_of`.
+The current decision deadline and recorded filing remain available in detail.
+
 Changed from Phase 4: adds corrections and the FILED state; FILED is terminal.
 Status is never stored; `decision_status()` derives it from the current decision
 and the filing.
@@ -152,6 +156,7 @@ sequenceDiagram
         end
         S->>R: append_correction: INSERT decisions (corrects_decision_id) + links
     else filing
+        S->>S: validate filedAt against current determinedAt and server clock (400)
         S->>C: deadline + describe_deadline(filedAt)
         C-->>S: ON_TIME or LATE, business days (400 if outside 2025-2027)
         S->>R: append_filing: INSERT filings

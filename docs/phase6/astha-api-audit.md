@@ -1,5 +1,24 @@
 # Phase 6 API contract audit
 
+## PH5-1 and PH5-2 pod clarifications
+
+The pod has approved the Phase 6 clarifications recorded in
+`docs/intra-pod-spec.md`; these were not explicit Phase 2 requirements. PH5-1
+now returns NOT_APPLICABLE with null deadline and zero business days for every
+currently FILED incident, regardless of valid `as_of`. PH5-2 now rejects a
+filing instant before the current determination or after the server clock with
+400 identifying `filedAt`, inside the locked transaction. Original decision
+and filing history remain intact. The two acceptance xfail markers have been
+removed; deployed and database-backed verification remain pending where the
+local environment cannot run them. Earlier open-issue notes below are historical.
+
+Validation: `uv run pytest tests/unit tests/infrastructure tests/acceptance
+tests/fixtures tests/tester tests/scripts` collected 554: 351 passed, 0 failed,
+203 skipped, 0 xfailed. PostgreSQL cases lacked `TEST_DATABASE_URL` and live
+acceptance cases lacked `BASE_URL`; the two previously xfailed cases were
+skipped, not passed. `uv run ruff check .`, `uv run ruff format --check .`,
+`uv run mypy` and `git diff --check` passed.
+
 ## Testing-interface follow-up
 
 The `/test/setup` request-body behavior is documented in `docs/contract-issues.md` issue 5. `test_setup_field_presence_and_missing_body` exercises both explicit `{}` and an omitted `setup` field with a valid session ID, and distinguishes a missing body (400), using an injected session. The existing OpenAPI test verifies that the request body is required and its schema matches `SetupRequest`, where `setup` is optional. This records the implemented behavior; whether the course permits omission remains open for Mohit and pod agreement.

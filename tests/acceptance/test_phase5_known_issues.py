@@ -5,13 +5,7 @@ by Astha and the pod; see docs/phase5/srihari-persistence-handoff.md
 ("Found while probing") and docs/contract-issues.md. Both were reproduced
 black-box against the integrated adapter on 2026-12-12.
 
-Each test asserts the behaviour the pod contract is expected to require, and
-is marked xfail(strict=True) with the owner and the open decision it waits on.
-Strict xfail keeps the issue visible without a broad skip or an invented
-"expected" value: while the defect is present the test is a known xfail; the
-moment the fix lands the test turns into a hard failure (XPASS), which forces a
-rerun and an honest reclassification. No production behaviour is changed here,
-and no expected value is taken from production calendar or service code.
+The Phase 6 pod-approved clarifications are tested using independent inputs.
 
 These tests do not import app schemas, services, or calendar code. Expected
 instants and the deadline come from the shared contract and the independent
@@ -60,53 +54,31 @@ def _material_and_filed_on_time(api: ApiClient) -> str:
     return incident
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Open issue PH5-1 (owner: Astha). DecisionService.deadline_status ignores the "
-    "filing, so a FILED incident still reports OVERDUE after its deadline. The pod has not "
-    "fixed whether a filed incident reports NOT_APPLICABLE or a filed state. "
-    "docs/phase5/srihari-persistence-handoff.md.",
-)
 def test_ph5_1_filed_on_time_incident_is_not_overdue(api: ApiClient) -> None:
-    """A filed ON_TIME incident must not be reported OVERDUE once the deadline passes.
-
-    Expected (contract intent): a FILED incident's deadline status is no longer
-    OVERDUE; NOT_APPLICABLE or a filed-specific state is the likely result. The
-    exact value is a pod decision, so this only asserts the stable fact that
-    OVERDUE is wrong for a timely filed incident.
-    """
+    """A currently filed incident has no outstanding filing deadline."""
     incident = _material_and_filed_on_time(api)
     assert get_incident(api, incident)["status"] == "FILED"
     response = api.get(f"/incidents/{incident}/deadline-status", params={"as_of": AFTER_DEADLINE})
     assert response.status_code == 200, response.text
-    assert response.json()["status"] != "OVERDUE", response.text
+    assert response.json() == {"status": "NOT_APPLICABLE", "deadline": None, "businessDays": 0}
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Open issue PH5-2 (owner: Astha / pod). A filing dated before the decision's "
-    "determinedAt is accepted as ON_TIME; no filing-time sanity check exists. The pod has "
-    "not decided whether a pre-determination filedAt is a 400. "
-    "docs/phase5/srihari-persistence-handoff.md.",
-)
 def test_ph5_2_filing_before_determination_is_rejected(api: ApiClient) -> None:
-    """A filing dated before the recorded determination should be a 400.
-
-    The decision is determined 2025-09-29; a filing claiming 2025-09-10 would
-    be impossible in reality. Expected: 400 naming filedAt, and no filing
-    recorded. The current API accepts it, so this is a known xfail.
-    """
+    """Reject an earlier filing without changing the incident or timeline."""
     incident, payload = setup_decision(api)
     assert api.post(f"/incidents/{incident}/decisions", json=payload).status_code == 201
     before = get_incident(api, incident)
+    timeline = api.get(f"/incidents/{incident}/timeline")
+    assert timeline.status_code == 200
     response = api.post(
         f"/incidents/{incident}/filing",
         json={"filedAt": "2025-09-10T12:00:00-04:00", "accessionNumber": "synthetic-pre-filing"},
     )
     assert_error_body(response, 400)
+    assert "filedAt" in response.json()["message"]
     after = get_incident(api, incident)
-    assert after["status"] == before["status"]
-    assert after.get("filing") in (None, before.get("filing"))
+    assert after == before
+    assert api.get(f"/incidents/{incident}/timeline").json() == timeline.json()
 
 
 def _business_days_label(body: dict[str, Any]) -> int:

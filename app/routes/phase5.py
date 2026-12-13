@@ -87,6 +87,9 @@ async def correct_decision(
 
 @router.post(
     "/incidents/{incidentId}/filing",
+    description=(
+        "filedAt must be at or after the current material determination and not in the future."
+    ),
     status_code=201,
     response_model=FilingCreated,
     responses=ERRORS,

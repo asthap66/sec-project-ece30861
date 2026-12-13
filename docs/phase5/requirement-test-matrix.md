@@ -1,5 +1,12 @@
 # Phase 5 requirement-to-test matrix
 
+## Phase 6 pod-approved clarifications
+
+| Requirement | Regression coverage | Verification |
+| --- | --- | --- |
+| REQ-10 / AC-11, PH5-1 | `test_filed_deadline_status_preserves_detail`, `test_filed_deadline_route_validation_and_auth`, `test_ph5_1_filed_on_time_incident_is_not_overdue` | Implemented; local service/route tests exercise the agreed result. Deployed acceptance remains pending. |
+| REQ-11 / AC-11 and REQ-08 / AC-15, PH5-2 | `test_filing_time_rejection_preserves_state`, `test_filing_time_accepts_equal_instants_and_later`, `test_filing_checks_corrected_determination_and_state_first`, `test_filing_invalid_time_http_no_write`, `test_ph5_2_filing_before_determination_is_rejected` | Implemented; local service/route tests exercise the agreed validation. Deployed acceptance remains pending. |
+
 Owner: Mohit. Reviewed against `README-PHASE5.md`, the Phase 4 source review,
 the checked-in intra-pod specification, and generated OpenAPI from this branch.
 Astha's API merge `5e97de8` adds correction, filing and timeline paths and

@@ -68,6 +68,10 @@ async def record_decision(
 
 @router.get(
     "/incidents/{incidentId}/deadline-status",
+    description=(
+        "For a currently FILED incident returns NOT_APPLICABLE, null deadline and zero "
+        "businessDays; as_of does not reconstruct historical incident state."
+    ),
     response_model=DeadlineStatus,
     responses=ERROR_RESPONSES,
     openapi_extra={
