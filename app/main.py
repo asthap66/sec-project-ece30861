@@ -194,6 +194,8 @@ def create_app() -> FastAPI:
 
 
 # Per-session code coverage for GET /test/report (only when APP_COVERAGE=1).
+# Started in app/__init__.py; start() again is a no-op if it is already running.
 session_coverage.start()
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 app = create_app()
+session_coverage.end_startup()

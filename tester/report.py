@@ -3,11 +3,21 @@
 Course spec, Tester section: outcomes pass/fail/error/skip; error results also
 carry a source (tester, system, communication, unknown); every planned test
 appears exactly once with a unique, nonempty test_id and a nonempty message;
-coverage has code, component and system entries.
+coverage has code, component and system entries, plus model when the
+target is our own system (Phase 5 on).
 """
 
 import re
 from typing import Any
+
+from tester.coverage_defs import (
+    COMPONENTS,
+    DESIGN_DOC,
+    DESIGN_REQUIREMENTS,
+    DESIGN_VERSION,
+    component_of,
+    function_name,
+)
 
 # What counts as which acceptance criterion: the pod's AC-01..AC-16
 # (Phase 2 - Pod.pdf, Q4). Matched against the test's function name.
@@ -99,6 +109,8 @@ def build_report(
     records: dict[str, dict[str, Any]],
     code_coverage: dict[str, Any],
     aborted: str | None = None,
+    requests: list[str] | None = None,
+    include_model: bool = False,
 ) -> dict[str, Any]:
     """The complete suite report. Every planned test appears exactly once.
 
@@ -130,11 +142,30 @@ def build_report(
                 }
             )
 
+    ran = {
+        nodeid
+        for nodeid in planned
+        if nodeid in records and records[nodeid]["outcome"] != "skipped"
+    }
     exercised: set[str] = set()
-    for nodeid in planned:
+    for nodeid in ran:
         criterion = acceptance_criterion(nodeid)
-        if criterion and nodeid in records and records[nodeid]["outcome"] != "skipped":
+        if criterion:
             exercised.add(criterion)
+    coverage: dict[str, Any] = {
+        "code": code_coverage,
+        "component": component_coverage(requests or []),
+        "system": {
+            "covered": len(exercised),
+            "total": AC_TOTAL,
+            "basis": "Acceptance criteria AC-01 to AC-16 in the pod specification; one "
+            "counts as evaluated when at least one of its tests ran, passed or "
+            "failed (not full verification): " + (", ".join(sorted(exercised)) or "none") + ".",
+        },
+    }
+    if include_model:
+        # course spec: only when the tester targets its own team's system
+        coverage["model"] = model_coverage(ran)
     return {
         "session_id": session_id,
         "target_url": target_url,
@@ -143,20 +174,38 @@ def build_report(
             outcome: sum(result["outcome"] == outcome for result in results)
             for outcome in ("pass", "fail", "error", "skip")
         },
-        "coverage": {
-            "code": code_coverage,
-            "component": {
-                "covered": None,
-                "total": None,
-                "basis": "The pod specification (Phase 2) defines no component list, "
-                "so component coverage can't be computed.",
-            },
-            "system": {
-                "covered": len(exercised),
-                "total": AC_TOTAL,
-                "basis": "Acceptance criteria AC-01 to AC-16 in the pod specification; one "
-                "counts as partially exercised when at least one test ran "
-                "(not full verification): " + (", ".join(sorted(exercised)) or "none") + ".",
-            },
-        },
+        "coverage": coverage,
+    }
+
+
+def component_coverage(requests: list[str]) -> dict[str, Any]:
+    """Pod operations (tester/coverage_defs.COMPONENTS) the suite sent requests to."""
+    hit = set()
+    for line in requests:
+        method, _, path = line.partition(" ")
+        component = component_of(method, path)
+        if component:
+            hit.add(component)
+    return {
+        "covered": len(hit),
+        "total": len(COMPONENTS),
+        "basis": "Project operations in the pod interface table (Q5.1 of the intra-pod "
+        "specification), excluding /test/*; an operation counts when the suite sent it at "
+        "least one request: " + (", ".join(sorted(hit)) or "none") + ".",
+    }
+
+
+def model_coverage(ran: set[str]) -> dict[str, Any]:
+    """Design requirements (docs/models/design-requirements.md) the suite evaluated."""
+    ran_functions = {function_name(nodeid) for nodeid in ran}
+    evaluated = sorted(
+        requirement
+        for requirement, tests in DESIGN_REQUIREMENTS.items()
+        if ran_functions.intersection(tests)
+    )
+    return {
+        "covered": len(evaluated),
+        "total": len(DESIGN_REQUIREMENTS),
+        "basis": f"Design requirements in {DESIGN_VERSION}, mapped to tests at {DESIGN_DOC}; "
+        "one counts when at least one of its tests ran: " + (", ".join(evaluated) or "none") + ".",
     }

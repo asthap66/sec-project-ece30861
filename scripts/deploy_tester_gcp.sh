@@ -13,6 +13,8 @@ set -euo pipefail
 
 : "${PROJECT_ID:?set PROJECT_ID}"
 : "${ALLOWED_TARGETS:?set ALLOWED_TARGETS (comma-separated system base URLs)}"
+# our own system: its reports include coverage.model (course spec: own system only)
+OWN_TARGETS="${OWN_TARGETS:-https://incident-api-356019173418.us-central1.run.app,https://incident-api-5njux55a2q-uc.a.run.app}"
 REGION="${REGION:-us-central1}"
 SERVICE="${SERVICE:-incident-tester}"
 REF="${1:-origin/integration}"
@@ -43,7 +45,7 @@ fi
 # --timeout 900: a run waits for the whole suite.
 gcloud run deploy "${SERVICE}" --project "${PROJECT_ID}" --region "${REGION}" \
   --image "${IMAGE}" \
-  --set-env-vars "^@^ALLOWED_TARGETS=${ALLOWED_TARGETS}@RUN_TIMEOUT=600@SETUP_TIMEOUT=60" \
+  --set-env-vars "^@^ALLOWED_TARGETS=${ALLOWED_TARGETS}@OWN_TARGETS=${OWN_TARGETS}@RUN_TIMEOUT=600@SETUP_TIMEOUT=60" \
   --set-secrets "${SECRETS}" \
   --min-instances 1 --max-instances 1 --cpu 1 --memory 1Gi --timeout 900 \
   --allow-unauthenticated --quiet

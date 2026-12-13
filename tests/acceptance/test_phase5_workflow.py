@@ -313,3 +313,41 @@ def test_ac12_empty_timeline_and_unknown_incident(api: ApiClient) -> None:
 def test_ac14_phase5_routes_require_key(api: ApiClient, auth: Auth, operation: str) -> None:
     method = "GET" if operation == "timeline" else "POST"
     assert_error_body(api.request(method, f"/incidents/INC-unknown/{operation}", auth=auth), 401)
+
+
+def test_ac13_evidence_summary(api: ApiClient) -> None:
+    """AC-13 (REQ-12), as the pod spec states it: an incident discovered Sep 22,
+    2025 with 2 TECHNICAL and 1 BUSINESS_IMPACT evidence items and a decision
+    determined Sep 29, 2025; the timeline reports those counts and 7 days.
+
+    Both instants are 12:00 Eastern, so the elapsed time is exactly 7 days and
+    the check holds under either reading of the open duration-rounding question
+    (exact days vs whole calendar days, docs/contract-issues.md)."""
+    from dataclasses import replace
+
+    from tests.acceptance.test_ac01_05_incidents_evidence import attach, create_incident
+    from tests.fixtures.data import VALID_EVIDENCE, VALID_INCIDENTS
+
+    discovered = "2025-09-22T12:00:00-04:00"
+    template = VALID_INCIDENTS[0]
+    incident = create_incident(
+        api, replace(template, body={**template.body, "discoveredAt": discovered})
+    )
+    evidence_ids = []
+    for category in ("TECHNICAL", "TECHNICAL", "BUSINESS_IMPACT"):
+        case = replace(VALID_EVIDENCE[0], body={**VALID_EVIDENCE[0].body, "category": category})
+        evidence_ids.append(attach(api, incident, case)["evidenceId"])
+    decision = api.post(
+        f"/incidents/{incident}/decisions",
+        json={
+            "decision": "MATERIAL",
+            "determinedAt": "2025-09-29T12:00:00-04:00",
+            "decidedBy": "Synthetic disclosure committee",
+            "rationale": "Human assessment of synthetic impact",
+            "evidenceIds": evidence_ids,
+        },
+    )
+    assert decision.status_code == 201, decision.text
+    body = _timeline(api, incident)
+    assert body["evidenceCounts"] == {"technical": 2, "businessImpact": 1, "legal": 0, "other": 0}
+    assert body["discoveryToDeterminationDays"] == 7

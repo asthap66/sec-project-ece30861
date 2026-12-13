@@ -20,6 +20,7 @@ attribute that project request's lines to the interface instead.
 
 import logging
 import os
+import re
 import threading
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -34,7 +35,18 @@ OMIT = [str(Path(__file__).resolve())]
 # Lines run while serving /test/... requests are recorded under this label, so
 # reading the report (or setting up) never changes a session's measurements.
 INTERFACE_CONTEXT = "__testing_interface__"
-BASIS = "Source lines of the app package executed by project requests in this session since setup"
+# Lines run once while the app starts (imports, def/class lines, route setup):
+# every request depends on them, but they run before any session exists, so
+# they are recorded under this label and counted for every session. Before,
+# coverage started after all imports and these lines were in the total but
+# never covered (the Phase 5 report showed 32% for a suite that calls every
+# operation).
+STARTUP_CONTEXT = "__startup__"
+BASIS = (
+    "Source lines of the app package (statements, coverage.py) executed by project "
+    "requests in this session since setup, plus module-level lines run once at app start "
+    "(imports and definitions every request uses); /test/* handling excluded"
+)
 
 
 class SessionCoverage:
@@ -46,7 +58,8 @@ class SessionCoverage:
         self._interface_depth = 0
 
     def start(self) -> None:
-        """Start measuring. Call once per process, before requests are served."""
+        """Start measuring. Called from app/__init__.py, before the app modules are
+        imported, so their module-level lines are measured too; idempotent."""
         if os.environ.get("APP_COVERAGE") != "1" or self._cov is not None:
             return
         try:
@@ -56,12 +69,19 @@ class SessionCoverage:
                 data_file=None, source=[str(APP_DIR)], omit=OMIT, concurrency=["thread"]
             )
             self._cov.start()
+            self._cov.switch_context(STARTUP_CONTEXT)
             self._unavailable = ""
             logger.info("code coverage measurement started")
         except Exception as exc:  # noqa: BLE001 - coverage must never stop the app
             self._cov = None
             self._unavailable = f"instrumentation failed to start ({type(exc).__name__})"
             logger.warning("code coverage unavailable: %s", exc)
+
+    def end_startup(self) -> None:
+        """The app is built: lines from now on belong to sessions or the interface."""
+        with self._lock:
+            if self._cov is not None and self._interface_depth == 0:
+                self._cov.switch_context(self._current)
 
     def begin_session(self, session_id: str) -> None:
         """Record project requests from now on under this session."""
@@ -94,7 +114,9 @@ class SessionCoverage:
         try:
             with self._lock:
                 data = self._cov.get_data()
-                data.set_query_contexts([session_id])
+                data.set_query_contexts(
+                    [f"^{re.escape(session_id)}$", f"^{re.escape(STARTUP_CONTEXT)}$"]
+                )
                 covered = total = 0
                 for path in sorted(APP_DIR.rglob("*.py")):
                     if str(path) in OMIT:

@@ -8,6 +8,8 @@ Configuration (environment):
                     (approved pod services only; anything else is 400)
   TARGET_API_KEYS   JSON {"<base url>": "<key>"} for targets' X-API-Key
   TARGET_API_KEY    key used for targets not in TARGET_API_KEYS
+  OWN_TARGETS       comma-separated base URLs of OUR system; reports for these
+                    include coverage.model (course spec: own system only)
   SETUP_TIMEOUT     seconds to wait for system setup (default 60)
   RUN_TIMEOUT       seconds for the whole suite (default 600)
 
@@ -40,12 +42,14 @@ _lock = threading.Lock()
 
 def _settings() -> dict[str, Any]:
     allowed = [u.strip().rstrip("/") for u in os.environ.get("ALLOWED_TARGETS", "").split(",")]
+    own = [u.strip().rstrip("/") for u in os.environ.get("OWN_TARGETS", "").split(",")]
     try:
         keys = json.loads(os.environ.get("TARGET_API_KEYS", "") or "{}")
     except ValueError:
         keys = {}
     return {
         "allowed": [u for u in allowed if u],
+        "own": [u for u in own if u],
         "keys": {k.rstrip("/"): v for k, v in keys.items()},
         "default_key": os.environ.get("TARGET_API_KEY", ""),
         "setup_timeout": float(os.environ.get("SETUP_TIMEOUT", "60")),
@@ -180,14 +184,29 @@ def _run_and_store(session_id: str, session: dict[str, Any]) -> JSONResponse:
         suite = run_suite(target_url, key, settings["run_timeout"])
         coverage = code_coverage(target_url, key, session_id, settings["setup_timeout"])
         report = build_report(
-            session_id, target_url, suite.planned, suite.records, coverage, aborted=suite.aborted
+            session_id,
+            target_url,
+            suite.planned,
+            suite.records,
+            coverage,
+            aborted=suite.aborted,
+            requests=suite.requests,
+            include_model=target_url in settings["own"],
         )
         aborted = suite.aborted
     except Exception as exc:  # noqa: BLE001 - must still store and return something
         logger.exception("tester aborted")
         aborted = f"internal error ({type(exc).__name__})"
         unavailable = {"covered": None, "total": None, "basis": "not collected: the tester aborted"}
-        report = build_report(session_id, target_url, [], {}, unavailable, aborted=aborted)
+        report = build_report(
+            session_id,
+            target_url,
+            [],
+            {},
+            unavailable,
+            aborted=aborted,
+            include_model=target_url in settings["own"],
+        )
     with _lock:  # store before responding (spec)
         session["report"] = report
         session["state"] = "aborted" if aborted else "done"

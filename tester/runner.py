@@ -5,7 +5,7 @@ import os
 import subprocess
 import sys
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -20,18 +20,22 @@ class SuiteRun:
     planned: list[str]
     records: dict[str, dict[str, Any]]
     aborted: str | None  # why the run stopped early, if it did
+    # "METHOD /path" of every project request the suite sent (component coverage)
+    requests: list[str] = field(default_factory=list)
 
 
 def run_suite(target_url: str, api_key: str, timeout_seconds: float) -> SuiteRun:
     """Run tests/acceptance against target_url, one test at a time, in order."""
     with tempfile.TemporaryDirectory() as tmp:
         results_file = Path(tmp) / "results.jsonl"
+        request_log = Path(tmp) / "requests.log"
         env = {
             **os.environ,
             "BASE_URL": target_url,
             "API_KEY": api_key,
             "ALLOW_DESTRUCTIVE_TESTS": "1",  # the session was just prepared for us
             "TESTER_RESULTS_FILE": str(results_file),
+            "TESTER_REQUEST_LOG": str(request_log),
         }
         command = [
             sys.executable,
@@ -75,7 +79,10 @@ def run_suite(target_url: str, api_key: str, timeout_seconds: float) -> SuiteRun
                     records[event["nodeid"]] = event
         if not planned and aborted is None:
             aborted = "the test runner produced no test plan"
-        return SuiteRun(planned=planned, records=records, aborted=aborted)
+        requests = (
+            request_log.read_text(encoding="utf-8").splitlines() if request_log.exists() else []
+        )
+        return SuiteRun(planned=planned, records=records, aborted=aborted, requests=requests)
 
 
 def code_coverage(
