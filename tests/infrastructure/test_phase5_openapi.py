@@ -1,10 +1,12 @@
 """Compare generated Phase 5 OpenAPI with Astha's documented public handoff."""
 
+import json
 from typing import Any
 
 import pytest
 
 from app.main import app
+from app.schemas import CorrectionCreate, FilingCreate
 
 pytestmark = pytest.mark.phase5
 
@@ -62,10 +64,32 @@ def test_phase5_openapi_operation_shape(operation: tuple[Any, ...]) -> None:
     if request_name is None:
         assert "requestBody" not in route
     else:
-        request_ref = route["requestBody"]["content"]["application/json"]["schema"]
-        assert _schema_name(request_ref) == request_name
-        request = document["components"]["schemas"][request_name]
+        assert route["requestBody"]["required"] is True
+        request = route["requestBody"]["content"]["application/json"]["schema"]
         assert set(request["required"]) == request_fields
+        assert set(request["properties"]) == request_fields
+        if request_name == "CorrectionCreate":
+            assert request["properties"]["decision"]["enum"] == ["MATERIAL", "NOT_MATERIAL"]
+
+
+@pytest.mark.parametrize(
+    "path,model",
+    [
+        ("corrections", CorrectionCreate),
+        ("filing", FilingCreate),
+    ],
+)
+def test_phase5_openapi_request_matches_model(path: str, model: type[Any]) -> None:
+    schema = app.openapi()["paths"][f"/incidents/{{incidentId}}/{path}"]["post"]["requestBody"][
+        "content"
+    ]["application/json"]["schema"]
+    expected = model.model_json_schema(by_alias=True)
+    definitions = expected.pop("$defs", {})
+    if definitions:
+        assert set(definitions) == {"MaterialityDecision"}
+        expected["properties"]["decision"] = definitions["MaterialityDecision"]
+    assert schema == expected
+    assert '"$ref"' not in json.dumps(schema)
 
 
 def test_phase5_openapi_timeline_and_filing_details() -> None:
