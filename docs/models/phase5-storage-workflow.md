@@ -191,7 +191,7 @@ sequenceDiagram
 | --- | --- |
 | `eventType` | INCIDENT_CREATED, EVIDENCE_ADDED, DECISION_RECORDED (original or ordinary decision), DECISION_CORRECTED (row with `corrects_decision_id`), FILING_RECORDED |
 | Order | Server recording time only; user-entered `determinedAt`/`collectedAt`/`filedAt` never reorder events |
-| `discoveryToDeterminationDays` | Exact elapsed days to the current decision, 2 decimals; `null` with no decision. **Provisional**: the other pod expects whole days (open specification issue) |
+| `discoveryToDeterminationDays` | Whole Eastern calendar days from discovery to the current decision's determination; `null` with no decision. Phase 6 (PR #22): matches the pod spec's AC-13 (Sep 22 -> Sep 29, 2025 = 7) and the other pod's tester; replaced the provisional exact-days rule |
 
 ## 5. Request validation order (Phase 2 Model 4) vs implementation
 
@@ -201,7 +201,21 @@ sequenceDiagram
 | `POST /incidents/{id}/corrections`, `POST /incidents/{id}/filing` | auth, route/method, incident, body, transactional revalidation and state | Yes; unknown incident precedes malformed body (fixed in `01b1223`) |
 | `GET /incidents/{id}/timeline` | auth, incident | Yes (no body) |
 
-## 6. Deployment (unchanged architecture; Phase 5 values)
+## 6. Deployment (unchanged architecture; Phase 6 final values)
+
+Final release `aad7e53` (2026-12-13), same architecture as below.
+
+| Item | Value (observed 2026-12-13) |
+| --- | --- |
+| API | `incident-api`, revision `incident-api-00012-tmg` (created 17:23:46 UTC), image `api:aad7e53`, `X-App-Commit: aad7e53` |
+| Tester | `incident-tester`, revision `incident-tester-00010-7js` (17:26:41 UTC), image `tester:aad7e53`, `OWN_TARGETS` set so own-system reports include `coverage.model` |
+| Schema | Alembic head `0004`, unchanged since Phase 5; `alembic upgrade head` runs at container start (17:23:56 UTC, no-op) |
+| Monitoring (added Phase 6) | Uptime check on `/health` every minute from 3 regions; alerts: service down, 5xx > 5% over 5 min, p95 > 1 s over 5 min; dashboard "incident-api health" (request rate by status, p50/p95/p99, Cloud Run CPU, Cloud SQL CPU and connections). The p95 alert fired during the 2026-12-10 load test |
+| Limits | 1 vCPU, 512 MiB, min = max = 1, concurrency 80, request timeout 300 s; app pool 15 connections; db-f1-micro (25 connections), 10 GB SSD |
+
+### Phase 5 values (historical)
+
+
 
 The Phase 4 deployment diagram (section 4 of
 [phase4-storage-deployment.md](phase4-storage-deployment.md)) still holds:

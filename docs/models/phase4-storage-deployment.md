@@ -119,7 +119,7 @@ flowchart TD
     H --> U{as_of date <= deadline?}
     T --> U
     U -- yes --> P[PENDING; businessDays = business days after as_of date up to deadline]
-    U -- no --> O[OVERDUE; businessDays = business days after deadline up to as_of date]
+    U -- no --> O[OVERDUE; businessDays = business days after deadline up to as_of date, a weekend or holiday as_of counting up to the next business day]
     N[no decision or NOT_MATERIAL] --> NA[NOT_APPLICABLE; deadline null; businessDays 0]
 ```
 
@@ -130,6 +130,7 @@ flowchart TD
 | Holiday list | `us-federal-2025-2027.v1`: 34 US federal holidays as observed (5 U.S.C. 6103), 2025-2027; Saturday holidays move to Friday, Sunday to Monday (2027-12-31 is New Year 2028 observed) |
 | Time zone | `America/New_York` (EST/EDT), never a fixed offset |
 | Boundary | PENDING through 23:59:59 Eastern on the due date; OVERDUE from 00:00 Eastern the next day |
+| Weekend late days (Phase 6, PR #22) | An OVERDUE `as_of`, or a filing, on a weekend or holiday counts up to the next business day: a Saturday after a Friday deadline is 1 business day late. Weekday results unchanged |
 | Invalid configuration | Duplicate, weekend or out-of-range holiday entries stop the app at import (`CalendarConfigError`) |
 
 Reference results, all asserted in `tests/unit/test_deadline_calendar.py`:
