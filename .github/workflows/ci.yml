@@ -173,6 +173,19 @@ jobs:
 
       # AC-16 smoke run against the in-job app: restart persistence, reset, and
       # response time. Real results come from runs against the deployment.
+      # API fuzzing from the OpenAPI schema (Schemathesis): every operation,
+      # generated valid and invalid inputs, fixed seed. Fails on any 5xx or a
+      # response that breaks the documented schema/status codes/headers.
+      - name: API fuzzing (Schemathesis)
+        env:
+          BASE_URL: http://127.0.0.1:8000
+        run: |
+          uvx --from "schemathesis==3.39.16" --with "hypothesis==6.115.0" schemathesis run \
+            "$BASE_URL/openapi.json" --experimental=openapi-3.1 \
+            -H "X-API-Key: ci-acceptance-key" --checks all \
+            --hypothesis-max-examples 50 --hypothesis-seed 1 \
+            --exclude-path-regex '^/test/' --exclude-path '/reset'
+
       - name: AC-16 persistence across an app restart
         env:
           DATABASE_URL: ${{ env.TEST_DATABASE_URL }}

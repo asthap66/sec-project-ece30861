@@ -25,8 +25,13 @@ class Settings(BaseSettings):
 
     # e.g. postgresql+psycopg://user:password@host:5432/dbname
     database_url: str
-    # The shared key clients send in the X-API-Key header.
+    # The shared key clients send in the X-API-Key header (client ID "shared").
     api_key: SecretStr
+    # Optional per-client keys, JSON {"<client id>": "<key>"} (Secret Manager in
+    # production). Each client gets its own revocable key and its requests are
+    # logged under its ID; the shared key keeps working, so the pod contract
+    # (one X-API-Key) is unchanged.
+    api_keys: SecretStr = SecretStr("")
 
 
 @lru_cache

@@ -1,0 +1,80 @@
+Installed 54 packages in 31ms
+======================= Schemathesis test session starts =======================
+Schema location: http://127.0.0.1:8770/openapi.json
+Base URL: http://127.0.0.1:8770/
+Specification version: Open API 3.1.0
+Random seed: 1
+Workers: 1
+Collected API operations: 9
+Collected API links: 0
+API probing: ...API probing: SUCCESS
+Schema analysis: ...Schema analysis: SKIP
+
+GET /health .                                                             [ 11%]
+POST /incidents .                                                         [ 22%]
+GET /incidents/{incidentId} .                                             [ 33%]
+POST /incidents/{incidentId}/evidence .                                   [ 44%]
+POST /incidents/{incidentId}/decisions F                                  [ 55%]
+GET /incidents/{incidentId}/deadline-status F                             [ 66%]
+POST /incidents/{incidentId}/corrections .                                [ 77%]
+POST /incidents/{incidentId}/filing .                                     [ 88%]
+GET /incidents/{incidentId}/timeline .                                    [100%]
+
+=================================== FAILURES ===================================
+____________________ POST /incidents/{incidentId}/decisions ____________________
+1. Test Case ID: ecX1vh
+
+- Server error
+
+[500] Internal Server Error:
+
+    `{"error":"INTERNAL_ERROR","message":"an unexpected error occurred"}`
+
+Reproduce with: 
+
+    curl -X POST -H 'X-API-Key: [Filtered]' -H 'Content-Type: application/json' -d '{"decidedBy": "0", "decision": "MATERIAL", "determinedAt": "2000-01-01T00:00:00Z", "evidenceIds": ["0"], "rationale": "0"}' http://127.0.0.1:8770/incidents/%00/decisions
+
+_________________ GET /incidents/{incidentId}/deadline-status __________________
+1. Test Case ID: 6dVEMP
+
+- Server error
+
+[500] Internal Server Error:
+
+    `{"error":"INTERNAL_ERROR","message":"an unexpected error occurred"}`
+
+Reproduce with: 
+
+    curl -X GET -H 'X-API-Key: [Filtered]' http://127.0.0.1:8770/incidents/%00/deadline-status
+
+=================================== SUMMARY ====================================
+
+Performed checks:
+    not_a_server_error                              493 / 536 passed          FAILED 
+    status_code_conformance                         536 / 536 passed          PASSED 
+    content_type_conformance                        536 / 536 passed          PASSED 
+    response_headers_conformance                    536 / 536 passed          PASSED 
+    response_schema_conformance                     536 / 536 passed          PASSED 
+    negative_data_rejection                         536 / 536 passed          PASSED 
+    ignored_auth                                    536 / 536 passed          PASSED 
+
+JUnit XML file: /Users/srihari/.claude/jobs/0f8ad98a/tmp/fuzz/schemathesis.xml
+
+WARNINGS:
+  - `GET /incidents/{incidentId}` returned only 4xx responses during unit tests. Check base URL or adjust data generation settings
+  - `POST /incidents/{incidentId}/evidence` returned only 4xx responses during unit tests. Check base URL or adjust data generation settings
+  - `POST /incidents/{incidentId}/corrections` returned only 4xx responses during unit tests. Check base URL or adjust data generation settings
+  - `POST /incidents/{incidentId}/filing` returned only 4xx responses during unit tests. Check base URL or adjust data generation settings
+  - `GET /incidents/{incidentId}/timeline` returned only 4xx responses during unit tests. Check base URL or adjust data generation settings
+
+Experimental Features:
+  - OpenAPI 3.1: Support for response validation
+    Feedback: https://github.com/schemathesis/schemathesis/discussions/1822
+
+Your feedback is crucial for experimental features. Please visit the provided URL(s) to share your thoughts.
+
+Note: Use the 'X-Schemathesis-TestCaseId' header to correlate test case ids from failure messages with server logs for debugging.
+
+Note: To replicate these test failures, rerun with `--hypothesis-seed=1`
+
+========================= 7 passed, 2 failed in 6.04s ==========================

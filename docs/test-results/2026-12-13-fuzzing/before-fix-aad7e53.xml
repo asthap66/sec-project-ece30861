@@ -1,0 +1,38 @@
+<?xml version="1.0" ?>
+<testsuites disabled="0" errors="0" failures="2" tests="9" time="5.702630124986172">
+	<testsuite disabled="0" errors="0" failures="2" name="schemathesis" skipped="0" tests="9" time="5.702630124986172" hostname="Sriharis-MacBook-Air.local">
+		<testcase name="GET /health" time="0.155910"/>
+		<testcase name="POST /incidents" time="1.324927"/>
+		<testcase name="GET /incidents/{incidentId}" time="0.351731"/>
+		<testcase name="POST /incidents/{incidentId}/evidence" time="0.508285"/>
+		<testcase name="POST /incidents/{incidentId}/decisions" time="1.339728">
+			<failure type="failure" message="1. Test Case ID: ecX1vh
+
+- Server error
+
+[500] Internal Server Error:
+
+    `{&quot;error&quot;:&quot;INTERNAL_ERROR&quot;,&quot;message&quot;:&quot;an unexpected error occurred&quot;}`
+
+Reproduce with: 
+
+    curl -X POST -H 'X-API-Key: [Filtered]' -H 'Content-Type: application/json' -d '{&quot;decidedBy&quot;: &quot;0&quot;, &quot;decision&quot;: &quot;MATERIAL&quot;, &quot;determinedAt&quot;: &quot;2000-01-01T00:00:00Z&quot;, &quot;evidenceIds&quot;: [&quot;0&quot;], &quot;rationale&quot;: &quot;0&quot;}' http://127.0.0.1:8770/incidents/%00/decisions"/>
+		</testcase>
+		<testcase name="GET /incidents/{incidentId}/deadline-status" time="0.594062">
+			<failure type="failure" message="1. Test Case ID: 6dVEMP
+
+- Server error
+
+[500] Internal Server Error:
+
+    `{&quot;error&quot;:&quot;INTERNAL_ERROR&quot;,&quot;message&quot;:&quot;an unexpected error occurred&quot;}`
+
+Reproduce with: 
+
+    curl -X GET -H 'X-API-Key: [Filtered]' http://127.0.0.1:8770/incidents/%00/deadline-status"/>
+		</testcase>
+		<testcase name="POST /incidents/{incidentId}/corrections" time="0.604715"/>
+		<testcase name="POST /incidents/{incidentId}/filing" time="0.473819"/>
+		<testcase name="GET /incidents/{incidentId}/timeline" time="0.349454"/>
+	</testsuite>
+</testsuites>
