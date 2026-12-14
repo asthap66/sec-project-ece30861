@@ -203,13 +203,14 @@ sequenceDiagram
 
 ## 6. Deployment (unchanged architecture; Phase 6 final values)
 
-Final release `aad7e53` (2026-12-13), same architecture as below.
+Final release `9f83518` (deployed 2026-12-14 01:34 UTC), same architecture as below.
 
 | Item | Value (observed 2026-12-13) |
 | --- | --- |
-| API | `incident-api`, revision `incident-api-00012-tmg` (created 17:23:46 UTC), image `api:aad7e53`, `X-App-Commit: aad7e53` |
-| Tester | `incident-tester`, revision `incident-tester-00010-7js` (17:26:41 UTC), image `tester:aad7e53`, `OWN_TARGETS` set so own-system reports include `coverage.model` |
-| Schema | Alembic head `0004`, unchanged since Phase 5; `alembic upgrade head` runs at container start (17:23:56 UTC, no-op) |
+| API | `incident-api`, revision `incident-api-00013-nj8` (created 2026-12-14 01:34:08 UTC), image `api:9f83518`, `X-App-Commit: 9f83518`; security headers on every response |
+| Tester | `incident-tester`, revision `incident-tester-00011-pzd` (2026-12-14 01:35:32 UTC), image `tester:9f83518`, `OWN_TARGETS` set so own-system reports include `coverage.model` |
+| Schema | Alembic head `0004`, unchanged since Phase 5; `alembic upgrade head` runs at container start (2026-12-14 01:34:23 UTC, no-op) |
+| Backups | Cloud SQL automated daily backups enabled 2026-12-13 (7 kept); on-demand restore point `1797210641047` |
 | Monitoring (added Phase 6) | Uptime check on `/health` every minute from 3 regions; alerts: service down, 5xx > 5% over 5 min, p95 > 1 s over 5 min; dashboard "incident-api health" (request rate by status, p50/p95/p99, Cloud Run CPU, Cloud SQL CPU and connections). The p95 alert fired during the 2026-12-10 load test |
 | Limits | 1 vCPU, 512 MiB, min = max = 1, concurrency 80, request timeout 300 s; app pool 15 connections; db-f1-micro (25 connections), 10 GB SSD |
 
