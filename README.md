@@ -16,9 +16,9 @@ Team: Srihari Srikanth, Astha Patel, Mohit Manna.
 
 | | |
 | --- | --- |
-| Deployed API | https://incident-api-356019173418.us-central1.run.app (Cloud Run `incident-api`, revision `incident-api-00012-tmg`) |
-| Deployed tester | https://incident-tester-356019173418.us-central1.run.app (Cloud Run `incident-tester`, revision `incident-tester-00010-7js`) |
-| Release | `integration` / `main` at `aad7e53` (2026-12-13); every response carries `X-App-Commit` |
+| Deployed API | https://incident-api-356019173418.us-central1.run.app (Cloud Run `incident-api`, revision `incident-api-00013-nj8`) |
+| Deployed tester | https://incident-tester-356019173418.us-central1.run.app (Cloud Run `incident-tester`, revision `incident-tester-00011-pzd`) |
+| Release | `9f83518` (deployed 2026-12-14 01:34 UTC; `integration` / `main`); every response carries `X-App-Commit` |
 | Database | Cloud SQL PostgreSQL 16 (`incident-db`), Alembic head `0004` |
 | Shared specification | [docs/intra-pod-spec.md](docs/intra-pod-spec.md), clarifications in [docs/contract-issues.md](docs/contract-issues.md) |
 
@@ -88,13 +88,14 @@ check, and blocks merges on failure.
 per-test outcomes and code, component, system and (for our own system) model
 coverage. How to run it and target another service: [docs/cross-team-testing.md](docs/cross-team-testing.md).
 
-## Latest results (2026-12-13, release `aad7e53`, deployed)
+## Latest results (2026-12-14, release `9f83518`, deployed)
 
 | Run | Result |
 | --- | --- |
-| Our tester → our API | 131/131 pass; coverage code 981/1120, component 10/10, system 16/16, model 16/18 |
-| Team 13 (IncidentClock) tester → our API | 162 pass, 3 fail, 1 skip (the 3 fails are the open PH5-2 filing-date question; the skip is their AC-02 list check) |
-| CI on `aad7e53` | green |
+| Our tester → our API | 131/131 pass; coverage code 1008/1164, component 10/10, system 16/16, model 16/18 |
+| Team 13 (IncidentClock) tester → our API | 168 pass, 0 fail, 1 skip (their AC-02 list check; the contract has no list operation) |
+| CI on `9f83518` | green (incl. pip-audit, gitleaks secret scan, Schemathesis API fuzzing) |
+| Fuzzing (Schemathesis, 2026-12-13) | 3,603 generated requests after the NUL-byte fix: 0 server errors |
 | Load test (2026-12-10, production) | 11,679 requests, 0 errors; p95 within 1 s up to ~17 concurrent clients |
 
 All runs, with raw JUnit/JSONL and reports: [docs/test-results/](docs/test-results/README.md).
@@ -115,15 +116,16 @@ cost: [docs/deployment.md](docs/deployment.md). Monitoring (uptime check,
 
 ## Known limitations
 
-- **PH5-2 vs Team 13:** filings dated before the corrected determination are
-  rejected (`INVALID_FILED_AT`); Team 13's tests file that way. Open contract
-  issue.
+- **PH5-2 wording:** filings dated before the current determination are
+  rejected (`INVALID_FILED_AT`); the v1.1 ordering rule after corrections is
+  still to be written down by the pods (Team 13's current suite passes).
 - **No incident list endpoint** (ISSUE-01): the shared contract has none.
 - **Single instance, default connection pool:** p95 exceeds 1 s above ~20
   concurrent clients; one instance is required by the in-memory testing
   interface.
-- **Backups are off** on the Cloud SQL instance, and `POST /reset` is available
-  in production because the course testing process needs it.
+- `POST /reset` is available in production because the course testing process
+  needs it (key-protected and audited; Cloud SQL daily backups, 7 kept). No
+  rate limiting. Security model and evidence: [docs/security.md](docs/security.md).
 
 Details and owners: [docs/contract-issues.md](docs/contract-issues.md).
 

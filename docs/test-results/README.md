@@ -26,6 +26,7 @@ testing directions.
 | 2026-12-13 | Local, PR #21 `5d9927b` (tester → own API) | [130 pass, 1 skip; code 977/1116, component 10/10, system 16/16, model 15/18](2026-12-13-tester-coverage-5d9927b/) |
 | 2026-12-13 | Our deployment `aad7e53`, pre-window checks | [Our tester 131/131 (model 16/18); Team 13 tester 162 pass, 3 fail (PH5-2), 1 skip](2026-12-13-predeploy-check-aad7e53/) |
 | 2026-12-13 | Local, fuzzing (Schemathesis + Hypothesis) | [Before fix (`aad7e53`): 43 server errors in 536 requests (NUL bytes). After fix: 3 seeds, 3,603 requests, 0 server errors, all checks pass](2026-12-13-fuzzing/) |
+| 2026-12-14 | Our deployment `9f83518` (final) | [Our tester 131/131 (code 1008/1164, component 10/10, system 16/16, model 16/18); Team 13 tester 168 pass, 0 fail, 1 skip (AC-02 list)](2026-12-14-final-deploy-9f83518/) |
 
 CI also runs the acceptance suite and an AC-16 smoke test (persistence across an app restart, reset, response time) against an app inside the CI job on every push. Those runs are regression checks, not recorded results.
 
