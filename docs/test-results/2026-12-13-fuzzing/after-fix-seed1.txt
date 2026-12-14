@@ -1,0 +1,50 @@
+======================= Schemathesis test session starts =======================
+Schema location: http://127.0.0.1:8771/openapi.json
+Base URL: http://127.0.0.1:8771/
+Specification version: Open API 3.1.0
+Random seed: 1
+Workers: 1
+Collected API operations: 9
+Collected API links: 0
+API probing: ...API probing: SUCCESS
+Schema analysis: ...Schema analysis: SKIP
+
+GET /health .                                                             [ 11%]
+POST /incidents .                                                         [ 22%]
+GET /incidents/{incidentId} .                                             [ 33%]
+POST /incidents/{incidentId}/evidence .                                   [ 44%]
+POST /incidents/{incidentId}/decisions .                                  [ 55%]
+GET /incidents/{incidentId}/deadline-status .                             [ 66%]
+POST /incidents/{incidentId}/corrections .                                [ 77%]
+POST /incidents/{incidentId}/filing .                                     [ 88%]
+GET /incidents/{incidentId}/timeline .                                    [100%]
+
+=================================== SUMMARY ====================================
+
+Performed checks:
+    not_a_server_error                              1201 / 1201 passed          PASSED 
+    status_code_conformance                         1201 / 1201 passed          PASSED 
+    content_type_conformance                        1201 / 1201 passed          PASSED 
+    response_headers_conformance                    1201 / 1201 passed          PASSED 
+    response_schema_conformance                     1201 / 1201 passed          PASSED 
+    negative_data_rejection                         1201 / 1201 passed          PASSED 
+    ignored_auth                                    1201 / 1201 passed          PASSED 
+
+JUnit XML file: /Users/srihari/.claude/jobs/0f8ad98a/tmp/fuzz2/schemathesis-seed1.xml
+
+WARNINGS:
+  - `GET /incidents/{incidentId}` returned only 4xx responses during unit tests. Check base URL or adjust data generation settings
+  - `POST /incidents/{incidentId}/evidence` returned only 4xx responses during unit tests. Check base URL or adjust data generation settings
+  - `POST /incidents/{incidentId}/decisions` returned only 4xx responses during unit tests. Check base URL or adjust data generation settings
+  - `GET /incidents/{incidentId}/deadline-status` returned only 4xx responses during unit tests. Check base URL or adjust data generation settings
+  - `POST /incidents/{incidentId}/corrections` returned only 4xx responses during unit tests. Check base URL or adjust data generation settings
+  - `POST /incidents/{incidentId}/filing` returned only 4xx responses during unit tests. Check base URL or adjust data generation settings
+  - `GET /incidents/{incidentId}/timeline` returned only 4xx responses during unit tests. Check base URL or adjust data generation settings
+
+Experimental Features:
+  - OpenAPI 3.1: Support for response validation
+    Feedback: https://github.com/schemathesis/schemathesis/discussions/1822
+
+Your feedback is crucial for experimental features. Please visit the provided URL(s) to share your thoughts.
+
+============================== 9 passed in 12.45s ==============================

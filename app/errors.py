@@ -24,6 +24,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import DataError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 logger = logging.getLogger("app.errors")
@@ -128,6 +129,23 @@ async def _handle_http(request: Request, exc: Exception) -> JSONResponse:
     )
 
 
+async def _handle_data_error(request: Request, exc: Exception) -> JSONResponse:
+    """A NUL character can't be stored in PostgreSQL text, and the driver
+    raises instead of the request failing validation. Found by Schemathesis
+    fuzzing (2026-12-13): a NUL in an incident ID or in a text field such as
+    title or summary returned 500. A NUL in the incident ID means no such
+    incident can exist (404, as for any unknown ID); a NUL in the body is
+    invalid input (400). Other database data errors stay 500."""
+    if "NUL (0x00)" not in str(exc):
+        return await _handle_unexpected(request, exc)
+    if any("\x00" in str(value) for value in request.path_params.values()):
+        return _with_source(request, error_response(404, "NOT_FOUND", "incident not found"))
+    return _with_source(
+        request,
+        error_response(400, "INVALID_BODY", "text fields must not contain NUL (0x00) characters"),
+    )
+
+
 async def _handle_unexpected(request: Request, exc: Exception) -> JSONResponse:
     # Log the details server-side; never send internals (or data) to the client.
     logger.exception("unhandled error on %s %s", request.method, request.url.path)
@@ -159,4 +177,5 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(ApiError, _handle_api_error)
     app.add_exception_handler(RequestValidationError, _handle_validation)
     app.add_exception_handler(StarletteHTTPException, _handle_http)
+    app.add_exception_handler(DataError, _handle_data_error)
     app.add_exception_handler(Exception, _handle_unexpected)

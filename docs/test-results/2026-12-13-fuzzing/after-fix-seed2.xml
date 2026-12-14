@@ -1,0 +1,14 @@
+<?xml version="1.0" ?>
+<testsuites disabled="0" errors="0" failures="0" tests="9" time="11.158692750614136">
+	<testsuite disabled="0" errors="0" failures="0" name="schemathesis" skipped="0" tests="9" time="11.158692750614136" hostname="Sriharis-MacBook-Air.local">
+		<testcase name="GET /health" time="0.055208"/>
+		<testcase name="POST /incidents" time="1.755425"/>
+		<testcase name="GET /incidents/{incidentId}" time="0.944347"/>
+		<testcase name="POST /incidents/{incidentId}/evidence" time="1.545497"/>
+		<testcase name="POST /incidents/{incidentId}/decisions" time="1.634665"/>
+		<testcase name="GET /incidents/{incidentId}/deadline-status" time="1.030525"/>
+		<testcase name="POST /incidents/{incidentId}/corrections" time="1.629938"/>
+		<testcase name="POST /incidents/{incidentId}/filing" time="1.493375"/>
+		<testcase name="GET /incidents/{incidentId}/timeline" time="1.069713"/>
+	</testsuite>
+</testsuites>

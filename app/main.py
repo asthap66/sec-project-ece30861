@@ -34,6 +34,18 @@ APP_COMMIT = os.environ.get("GIT_COMMIT", "unknown")
 _PUBLIC_ID = re.compile(r"\b(?:INC|EVD|DEC|FIL)-\d+\b")
 
 
+# Sent on every response: JSON must not be sniffed as another type, incident
+# data must not be cached by browsers or proxies, and pages can't be framed.
+SECURITY_HEADERS = [
+    (b"x-content-type-options", b"nosniff"),
+    (b"cache-control", b"no-store"),
+    (b"x-frame-options", b"DENY"),
+    (b"referrer-policy", b"no-referrer"),
+]
+DESTRUCTIVE_PATHS = frozenset({"/reset", "/test/setup"})
+audit = logging.getLogger("app.audit")
+
+
 class RequestLogMiddleware:
     """One log line per request: id, method, path, status, duration, record IDs.
 
@@ -59,6 +71,7 @@ class RequestLogMiddleware:
                 headers = list(message.get("headers", []))
                 headers.append((b"x-request-id", request_id.encode()))
                 headers.append((b"x-app-commit", APP_COMMIT.encode()))
+                headers.extend(SECURITY_HEADERS)
                 message["headers"] = headers
             await send(message)
 
@@ -71,15 +84,26 @@ class RequestLogMiddleware:
                 await self.app(scope, receive, send_with_status)
         finally:
             ids = ",".join(_PUBLIC_ID.findall(scope["path"])) or "-"
+            client = scope.get("state", {}).get("client_id") or "-"
             logger.info(
-                "request_id=%s method=%s path=%s status=%s duration_ms=%.1f ids=%s",
+                "request_id=%s method=%s path=%s status=%s duration_ms=%.1f ids=%s client=%s",
                 request_id,
                 scope["method"],
                 scope["path"],
                 status,
                 (time.perf_counter() - started) * 1000,
                 ids,
+                client,
             )
+            if scope["method"] == "POST" and scope["path"] in DESTRUCTIVE_PATHS:
+                # audit trail for operations that delete data: who, what, result
+                audit.warning(
+                    "destructive operation path=%s client=%s status=%s request_id=%s",
+                    scope["path"],
+                    client,
+                    status,
+                    request_id,
+                )
 
 
 def _document_api_key(application: FastAPI) -> None:
