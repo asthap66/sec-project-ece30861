@@ -1,0 +1,10 @@
+# Secret scanning config (CI step "Secret scan"). Default gitleaks rules, plus
+# one allowlisted string: ALLOW_DESTRUCTIVE_TESTS=1 is a documented test flag
+# that the generic-api-key rule matches after "API_KEY=<key>" in example
+# commands. It is not a secret. Real keys never belong in this repository.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "documented test flags, not secrets"
+regexes = ['''ALLOW_DESTRUCTIVE_TESTS=1''']
